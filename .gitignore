@@ -1,2 +1,6 @@
 site/data.json
 __pycache__/
+
+node_modules/
+.dev.vars
+.wrangler/

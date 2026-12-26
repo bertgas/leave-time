@@ -4,6 +4,7 @@ A web app that works back from a flight's departure and says when to leave. Each
 
 - `site/` is the whole app: plain HTML, CSS and JavaScript, with no build step.
 - `scripts/build_data.py` fetches FAA airport status and airport forecasts. Both are public and need no key.
+- `lookup/` is an optional Cloudflare Worker that fills in flight details from a flight number.
 - `.github/workflows/site.yml` runs that script about every 15 minutes and deploys to GitHub Pages.
 
 ## Set up
@@ -16,9 +17,19 @@ Trips stay in the browser that entered them. They are never sent to GitHub. "Cop
 
 ## Limits
 
-- No live traffic, flight status or security waits. Free sources for these need a key or don't allow it.
+- No live traffic or security waits. Flight details need the lookup service below.
 - GitHub can run scheduled jobs late. It also turns them off in a public repository after 60 days without activity; turn them back on in the Actions tab.
 - Forecasts cover roughly the next 24 to 30 hours.
+
+## Flight lookup
+
+The site is public, so it can't hold a flight-data key. `lookup/` keeps the key on Cloudflare and answers only requests with the right access code. It stops at 95 paid lookups in any 31 days and remembers recent answers. Data comes from [AeroDataBox](https://aerodatabox.com/), whose free plan is for non-commercial use and requires credit.
+
+1. Subscribe to the free AeroDataBox plan on RapidAPI and copy the key.
+2. [Deploy the lookup to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/bertgas/leave-time/tree/main/lookup). Enter the key as `RAPIDAPI_KEY` and make up an `ACCESS_CODE` of at least 12 characters.
+3. Put the Worker's address in `LOOKUP` in `site/index.html`. Until then the app hides autofill.
+
+Never commit the key or the access code. Tests: `cd lookup && node --test`.
 
 ## Run it locally
 
