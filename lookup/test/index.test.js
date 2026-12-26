@@ -17,11 +17,13 @@ function setup(vars = {}, provider = () => Response.json([leg('AAA', 'BBB', '10:
   };
   const env = { ALLOWED_ORIGIN: 'https://app.example', MAX_LOOKUPS_31_DAYS: '2', RAPIDAPI_KEY: 'k', ACCESS_CODE: 'long enough code', ...vars };
   const ledger = new Ledger({ storage }, env);
-  env.LEDGER = { idFromName: n => n, get: () => ({ fetch: u => ledger.fetch(new Request(u)) }) };
-  globalThis.fetch = async (url, o) => { calls.push({ url: String(url), o }); return provider(); };
+  env.LEDGER = { idFromName: n => n, get: () => ({ fetch: (u, o) => ledger.fetch(new Request(u, o)) }) };
+  globalThis.fetch = async (url, o) => { calls.push({ url: String(url), o }); return provider(String(url)); };
   const ask = (flight, code = 'long enough code', date = day) =>
     worker.fetch(new Request(`https://x/?flight=${flight}&date=${date}`, { headers: { Authorization: 'Bearer ' + encodeURIComponent(code) } }), env);
-  return { ask, calls, env };
+  const drive = (body = {}, code = 'long enough code') => worker.fetch(new Request('https://x/', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent(code) },
+    body: JSON.stringify({ from: '1 Main St', apt: 'LGA', term: 'B', depart: Date.now() + 864e5, ...body }) }), env);
+  return { ask, calls, env, drive };
 }
 
 test('parses flight numbers', () => {
@@ -68,4 +70,49 @@ test('no match is an empty list; provider trouble is an error', async () => {
   assert.deepEqual((await (await setup({}, () => new Response(null, { status: 204 })).ask('ZZ1')).json()).flights, []);
   assert.equal((await (await setup({}, () => new Response('', { status: 403 })).ask('ZZ1')).json()).error, 'key');
   assert.equal((await setup({}, () => { throw Error('x'); }).ask('ZZ1')).status, 502);
+});
+
+const tomtom = (over = {}) => url => {
+  if (url.includes('/geocode/')) return over.geocode?.() || Response.json({ results: [{ type: 'Point Address', position: { lat: 40.7, lon: -73.9 }, address: { freeformAddress: '1 Main St, Queens, NY' }, matchConfidence: { score: 1 } }] });
+  if (url.includes('/poiSearch/')) return over.poi?.() || Response.json({ results: [{ poi: { name: 'LGA Terminal B Parking' }, position: { lat: 1, lon: 1 } }, { poi: { name: 'LaGuardia Airport Terminal B' }, position: { lat: 40.77, lon: -73.87 }, entryPoints: [{ type: 'main', position: { lat: 40.771, lon: -73.871 } }] }] });
+  return over.route?.() || Response.json({ routes: [{ summary: { travelTimeInSeconds: 1801 } }] });
+};
+
+test('drive time uses the entrance and the leave time, and remembers places', async () => {
+  const { drive, calls } = setup({ TOMTOM_KEY: 'tk' }, tomtom());
+  const depart = Date.now() + 864e5, r = await drive({ depart }), j = await r.json();
+  assert.equal(r.status, 200);
+  assert.deepEqual([j.minutes, j.from, j.to, j.rough, j.depart], [31, '1 Main St, Queens, NY', 'LaGuardia Airport Terminal B', false, depart]);
+  const u = new URL(calls[2].url);
+  assert.ok(u.pathname.includes('/40.7,-73.9:40.771,-73.871/json'));
+  assert.equal(Date.parse(u.searchParams.get('departAt')), Math.floor(depart / 1000) * 1000);
+  await drive({ depart });
+  assert.equal(calls.length, 4);
+  await drive({ depart: Date.now() - 1e6 });
+  assert.equal(new URL(calls[4].url).searchParams.get('departAt'), 'now');
+});
+
+test('drive time needs the code, a key, and valid input', async () => {
+  const { drive, calls } = setup({ TOMTOM_KEY: 'tk' }, tomtom());
+  assert.equal((await drive({}, 'wrong')).status, 401);
+  for (const bad of [{ from: '' }, { apt: 'QQQ' }, { apt: '../' }, { depart: 'x' }, { depart: 9e15 }]) assert.equal((await drive(bad)).status, 400);
+  assert.equal(calls.length, 0);
+  assert.equal((await (await setup().drive()).json()).error, 'travelsetup');
+});
+
+test('drive time failures are told apart, and an airport search failure is survivable', async () => {
+  const err = async over => (await (await setup({ TOMTOM_KEY: 'tk' }, tomtom(over)).drive()).json());
+  assert.equal((await err({ geocode: () => Response.json({ results: [] }) })).error, 'address');
+  assert.equal((await err({ route: () => new Response('', { status: 403 }) })).error, 'travelkey');
+  assert.equal((await err({ route: () => new Response('', { status: 400 }) })).error, 'route');
+  assert.equal((await err({ poi: () => new Response('', { status: 500 }) })).to, 'LGA airport');
+  assert.equal((await err({ geocode: () => Response.json({ results: [{ type: 'Street', position: { lat: 40, lon: -73 }, address: {} }] }) })).rough, true);
+});
+
+test('drive calls stop at the cap, and flight lookups keep working', async () => {
+  const { drive, ask, calls } = setup({ TOMTOM_KEY: 'tk', MAX_TRAVEL_CALLS_31_DAYS: '3' }, u => (u.includes('tomtom') ? tomtom()(u) : Response.json([leg('AAA', 'BBB', '10:00')])));
+  assert.equal((await drive()).status, 200);
+  assert.equal((await (await drive()).json()).error, 'travellimit');
+  assert.equal(calls.length, 3);
+  assert.equal((await ask('ZZ123')).status, 200);
 });

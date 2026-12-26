@@ -1,5 +1,8 @@
 // Looks up a flight number for the leave-time app without exposing the data key.
 // GET /?flight=UA123&date=2027-01-15 with "Authorization: Bearer <access code>".
+// POST / with {from, apt, term, depart} returns the drive time. The address goes in the body to keep it out of URLs.
+import { readTrip, travel } from './travel.js';
+
 const HOST = 'aerodatabox.p.rapidapi.com';
 const DAY = 864e5;
 
@@ -41,9 +44,25 @@ export class Ledger {
   constructor(state, env) { this.store = state.storage; this.env = env; this.queue = Promise.resolve(); }
 
   fetch(req) {
-    const run = this.queue.then(() => this.lookup(new URL(req.url)));
+    const run = this.queue.then(async () => (req.method === 'POST' ? this.travel(await req.json()) : this.lookup(new URL(req.url))));
     this.queue = run.catch(() => {});
     return run;
+  }
+
+  // A daily count keeps this under the provider's free monthly allowance.
+  async spend() {
+    const now = Date.now(), today = Math.floor(now / DAY), max = Number(this.env.MAX_TRAVEL_CALLS_31_DAYS) || 2000;
+    const days = Object.fromEntries(Object.entries((await this.store.get('travel')) || {}).filter(([d]) => d > today - 31));
+    if (Object.values(days).reduce((a, b) => a + b, 0) >= max) throw Object.assign(Error(), { error: 'travellimit', status: 429 });
+    days[today] = (days[today] || 0) + 1;
+    await this.store.put('travel', days);
+  }
+
+  async travel(trip) {
+    try { return Response.json(await travel(this.env, this.store, () => this.spend(), trip)); } catch (e) {
+      if (!e.error) console.log('travel failed', e.name);
+      return Response.json({ error: e.error || 'provider' }, { status: e.status || 502 });
+    }
   }
 
   async lookup(url) {
@@ -83,19 +102,26 @@ export default {
   async fetch(req, env) {
     const cors = {
       'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN, 'Access-Control-Allow-Headers': 'Authorization',
-      'Access-Control-Allow-Methods': 'GET', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', Vary: 'Origin',
+      'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', Vary: 'Origin',
     };
     const reply = (body, status) => Response.json(body, { status, headers: cors });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    if (req.method !== 'GET') return reply({ error: 'method' }, 405);
+    if (req.method !== 'GET' && req.method !== 'POST') return reply({ error: 'method' }, 405);
     if (!env.RAPIDAPI_KEY || (env.ACCESS_CODE || '').length < 12) return reply({ error: 'setup' }, 503);
     const code = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
     let given = '';
     try { given = decodeURIComponent(code); } catch { /* treated as a wrong code */ }
     if (!(await sameText(given, env.ACCESS_CODE))) return reply({ error: 'code' }, 401);
+    const ledger = env.LEDGER.get(env.LEDGER.idFromName('main')), send = r => new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    if (req.method === 'POST') {
+      if (!env.TOMTOM_KEY) return reply({ error: 'travelsetup' }, 503);
+      let trip = null;
+      try { trip = readTrip(JSON.parse((await req.text()).slice(0, 2000))); } catch { /* answered below */ }
+      if (!trip) return reply({ error: 'input' }, 400);
+      return send(await ledger.fetch('https://ledger/', { method: 'POST', body: JSON.stringify(trip) }));
+    }
     const q = new URL(req.url).searchParams, flight = parseFlight(q.get('flight')), date = q.get('date');
     if (!flight || !validDate(date)) return reply({ error: 'input' }, 400);
-    const r = await env.LEDGER.get(env.LEDGER.idFromName('main')).fetch(`https://ledger/?flight=${flight}&date=${date}`);
-    return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    return send(await ledger.fetch(`https://ledger/?flight=${flight}&date=${date}`));
   },
 };

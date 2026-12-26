@@ -8,46 +8,47 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f3f3f0);--mute:light-dark(#5a5a5a,#aaa);--line:light-dark(#d9d9d9,#383838);--soft:light-dark(#f4f4f2,#1e1e1e);--y:#ffc81e;--red:light-dark(#c4001f,#ff7384)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
-.band{padding:18px max(4vw,16px,env(safe-area-inset-right)) 18px max(4vw,16px,env(safe-area-inset-left))}.top{padding-top:max(18px,env(safe-area-inset-top))}.in{max-width:1100px;margin:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding:12px max(3vw,14px,env(safe-area-inset-right)) 12px max(3vw,14px,env(safe-area-inset-left))}.top{padding-top:max(10px,env(safe-area-inset-top))}.in{max-width:1100px;margin:auto}
 .top{background:var(--y);color:#111}
-h1{font-size:18px;margin:0;font-weight:700}h2{font-size:21px;line-height:1.15;margin:0 0 8px}h3{margin:20px 0 4px;font-size:16px}
-p{margin:3px 0;line-height:1.4;max-width:68ch}
-#big{font-size:clamp(64px,13vw,128px);font-weight:800;font-stretch:112%;line-height:.95;letter-spacing:-.03em;margin:8px 0 4px;font-variant-numeric:tabular-nums}
-#count{font-size:22px;font-weight:700}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+h1{font-size:15px;line-height:1.2;margin:0;font-weight:700}h2{font-size:17px;line-height:1.15;margin:0 0 5px}h3{margin:20px 0 4px;font-size:16px}
+p{margin:2px 0;line-height:1.35;font-size:14px;max-width:68ch}
+#big{font-size:clamp(52px,10vw,104px);font-weight:800;font-stretch:112%;line-height:.95;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+#count{font-size:17px;line-height:1.25;font-weight:700}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
-.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.w{grid-column:1/-1}
-label{font-size:14px;font-weight:600;display:block}
-input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
-input:not([type=checkbox]),select{width:100%;margin-top:2px;padding:6px 10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}.w{grid-column:1/-1}
+label{font-size:12px;line-height:1.25;font-weight:600;display:block}
+input,select,button{font:inherit;font-size:16px;min-height:40px;border-radius:6px}
+input:not([type=checkbox]),select{width:100%;margin-top:1px;height:40px;padding:4px 9px;border:1px solid var(--mute);background:var(--bg);color:var(--ink)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}::-webkit-date-and-time-value{text-align:left;margin:0}
 .top select{width:auto;max-width:100%;margin:0;background:#fff;color:#111;border-color:#111}
-button,.btn{border:2px solid currentColor;background:transparent;color:inherit;padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;border-radius:6px;min-height:44px}
+button,.btn{border:2px solid currentColor;background:transparent;color:inherit;padding:4px 11px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;border-radius:6px;min-height:40px}
 button.main{background:#111;color:#fff;border-color:#111}button:disabled{opacity:.55}
 :focus-visible{outline:3px solid #2467d8;outline-offset:2px}
-.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500;font-size:16px;line-height:1.25}.ck input{width:22px;height:22px;min-height:0;accent-color:#111;flex:none}
+.ck{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:500;font-size:14px;line-height:1.25}.ck input{width:22px;height:22px;min-height:0;accent-color:#111;flex:none}
 :root[data-theme=dark] .ck input{accent-color:var(--y)}
 ol{list-style:none;margin:0;padding:0}
-ol li{padding:4px 0 6px;border-top:1px solid var(--line)}
-ol time{font-weight:800;font-variant-numeric:tabular-nums}small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
-.bar{height:4px;background:var(--line);margin-top:4px}.bar i{display:block;height:100%;background:var(--y)}
-.st{display:flex;align-items:center;flex:none}.st button{width:44px;padding:0;justify-content:center;border-radius:50%;font-size:20px;border-width:1px}.st span{width:58px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-#gates{margin:10px 0 4px;max-width:640px}#gates[hidden]{display:none}#gates .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);border-top:2px solid #111;padding:6px 0;gap:10px;align-items:end}#gates b{display:block;font-size:22px;line-height:1.15;overflow-wrap:anywhere}#gates .no{font-size:14px;font-weight:500;line-height:1.3}#gates small{color:#111}#gates .row{border-top:2px solid #111;padding-top:8px}
-.leg{display:flex;align-items:center;gap:10px}.leg>div:first-child{flex:1}.leg b{display:block;line-height:1.25}.leg time{margin-right:6px}#zero{margin:6px 0 10px}#zero button{font-weight:600;font-size:14px;padding:4px 12px;border-width:1px;border-radius:22px}#zero .row{gap:6px;margin-top:4px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}.card{border:2px solid var(--line);border-radius:8px;padding:12px;background:var(--bg)}.card.on{border-color:var(--ink)}.card strong{font-size:20px;display:block}.card .lv{font-size:18px;font-weight:800}
+ol li{padding:1px 0 0;border-top:1px solid var(--line)}
+ol time{font-weight:800;font-variant-numeric:tabular-nums}small{color:var(--mute);font-size:12px;line-height:1.3;display:block}
+.bar{height:3px;background:var(--line);margin-top:1px}.bar i{display:block;height:100%;background:var(--y)}
+.st button{position:relative}.st{display:flex;align-items:center;flex:none}.st button{width:46px;min-height:38px;padding:0;justify-content:center;border:0;font-size:22px;font-weight:500}.st button::before{content:'';position:absolute;width:28px;height:28px;border:1px solid var(--mute);border-radius:50%}.st span{font-size:14px;white-space:nowrap;width:56px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#gates{margin:6px 0 0;max-width:640px}#gates[hidden]{display:none}#gates .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);border-top:1px solid #111;padding:3px 0;gap:10px;align-items:end}#gates b{display:block;font-size:17px;line-height:1.15;overflow-wrap:anywhere}#gates .no{font-size:13px;font-weight:500;line-height:1.3}#gates small{color:#111}#gates .row{border-top:1px solid #111;padding-top:6px}
+.leg{display:flex;align-items:center;gap:10px}.leg>div:first-child{flex:1}.leg b{display:block;font-size:14px;line-height:1.2}.leg time{margin-right:6px}#zero{margin:5px 0 6px}#zero button{font-weight:600;font-size:13px;padding:2px 10px;border-width:1px;border-radius:22px}#zero .row{gap:6px;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}.card{border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}.card.on{border-color:var(--ink)}.card strong{font-size:16px;display:block}.card .lv{font-size:15px;font-weight:800}
 .soft{background:var(--soft)}.warn{color:var(--red);font-weight:700}.top .warn{color:#8f0018}
 dl{margin:0}dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:5px 0;border-top:1px solid var(--line)}dt{font-weight:700}dd{margin:0}
 .food{columns:2;column-gap:36px}.food div{break-inside:avoid;padding:4px 0;border-top:1px solid var(--line)}
 a{color:inherit}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;padding-right:28px;position:relative;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}details[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
-summary h2{margin:0}summary small{font-size:14px;overflow-wrap:anywhere}details.band{padding-top:6px;padding-bottom:6px;border-top:1px solid var(--line)}details.band[open]{padding-bottom:16px}
-#trip details{border:1px solid var(--mute);border-radius:6px;padding:0 10px}#trip details[open]{padding-bottom:10px}#trip summary{padding:5px 28px 5px 0;gap:0 10px}#trip summary b{font-size:14px;line-height:1.3}#fillbox:not(:has(#fillrow:not([hidden]),#codebox:not([hidden]),#fillout:not(:empty))){display:none}#gates .row small{flex:1 1 0}#cards{margin-top:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px 6px}.chip{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 11px;border:1px solid var(--mute);border-radius:22px;font-size:14px;font-weight:600;cursor:pointer;line-height:1.2}.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.chip::before{content:"+";font-weight:700}.chip.set,.chip:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:has(:checked)::before{content:"✓"}.chip.set::before{content:none}.chip[aria-expanded=true]{outline:2px solid var(--ink);outline-offset:2px}.chip:has(:focus-visible){outline:3px solid #2467d8;outline-offset:2px}.chip:has(:disabled){opacity:.55}
+summary{cursor:pointer;min-height:42px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;padding-right:28px;position:relative;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}details[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
+summary h2{margin:0}summary small{font-size:13px;overflow-wrap:anywhere}details.band{padding-top:1px;padding-bottom:1px;border-top:1px solid var(--line)}details.band[open]{padding-bottom:16px}
+#trip details{border:1px solid var(--mute);border-radius:6px;padding:0 10px}#trip details[open]{padding-bottom:10px}#trip summary{padding:3px 28px 3px 0;gap:0 10px}#trip summary b{font-size:13px;line-height:1.3}#fillbox:not(:has(#fillrow:not([hidden]),#codebox:not([hidden]),#fillout:not(:empty))){display:none}#gates .row small{flex:1 1 0}#cards{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px 5px}.chip{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 10px;border:1px solid var(--mute);border-radius:22px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2}.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.chip::before{content:"+";font-weight:700}.chip.set,.chip:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:has(:checked)::before{content:"✓"}.chip.set::before{content:none}.chip[aria-expanded=true]{outline:2px solid var(--ink);outline-offset:2px}.chip:has(:focus-visible){outline:3px solid #2467d8;outline-offset:2px}.chip:has(:disabled){opacity:.55}
 .opt{margin-top:10px}.opt .row{margin-top:8px}#steps:not(.notes) small{display:none}
-@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr);gap:16px}#trip{order:-1}.food{columns:1}}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr);gap:12px}#pick{max-width:150px}#trip{order:-1}.food{columns:1}}
 </style></head><body>
 <header class="band top"><div class="in">
-<div class="row sp"><h1 id="ttl">When to leave for your flight</h1><div class="row"><select id="pick" aria-label="Trip"></select><button id="add">Add flight</button></div></div>
+<div class="row sp"><h1 id="ttl" style="flex:1 1 90px">When to leave for your flight</h1><div class="row"><select id="pick" aria-label="Trip"></select><button id="add">Add flight</button></div></div>
 <div id="big">--:--</div><div id="count">Add a flight to start.</div><p id="why"></p><p id="later"></p><div id="gates" hidden></div><p id="flag" class="warn"></p><p id="note" role="status" hidden></p>
 </div></header>
 <main>
@@ -62,7 +63,7 @@ summary h2{margin:0}summary small{font-size:14px;overflow-wrap:anywhere}details.
 <label class="w">Leaving from<input id="from" placeholder="Address or neighborhood" autocomplete="street-address"></label>
 <label>Getting there<select id="mode"><option value="uber">Uber</option><option value="drop">Dropped off</option><option value="transit">Transit</option></select></label>
 <label>Travel minutes<input id="mins" type="number" min="1" max="400" inputmode="numeric"></label>
-<div class="w"><a class="btn" id="maps" target="_blank" rel="noopener">Get travel minutes from Google Maps</a></div>
+<div class="w"><div class="row"><button id="drive">Get travel time</button><a class="btn" id="maps" target="_blank" rel="noopener">Google Maps</a></div><small id="tout" role="status" style="margin-top:4px"></small></div>
 <details class="w" id="fd"><summary><b>Flight details</b><small id="fdsum"></small></summary><div class="f">
 <label>Departure airport<input id="apt" maxlength="3" placeholder="LGA"></label>
 <label>Scheduled departure<input id="dep" type="time"></label>
@@ -82,10 +83,11 @@ summary h2{margin:0}summary small{font-size:14px;overflow-wrap:anywhere}details.
 <details class="band"><summary class="in"><h2>Before you walk out</h2><small id="tsum"></small></summary><div class="in" id="todo"></div></details>
 <details class="band"><summary class="in"><h2>Airport checks</h2><small id="asum"></small></summary><div class="in"><div class="row sp"><p id="lmsg" role="status"></p><button id="go">Refresh</button></div><dl id="live"></dl></div></details>
 <details class="band"><summary class="in"><h2 id="fh">Food and coffee</h2><small id="fsum"></small></summary><div class="in"><div class="row"><button id="coffee" aria-pressed="false">Coffee only</button><a class="btn" id="ff" target="_blank" rel="noopener">Search for more</a></div><p id="fnote"></p><div class="food" id="foods"></div></div></details>
-<section class="band"><div class="in"><div class="row sp"><h2>Your flights</h2><button id="add2">Add a flight</button></div><div class="cards" id="cards"></div><p id="lstat" style="margin-top:12px"></p><div class="row"><button id="share">Copy this trip’s link</button><button id="backup">Copy backup link</button><button id="restore">Restore from a link</button></div><div id="shareout" role="status"></div><div id="bout" role="status"></div><div id="rbox" hidden><label>Paste a backup, setup or trip link<input id="rlink" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></label></div></div></section>
+<section class="band"><div class="in"><div class="row sp"><h2>Your flights</h2><button id="add2">Add a flight</button></div><div class="cards" id="cards"></div><p id="lstat" style="margin-top:8px"></p><div class="row"><button id="share">Copy this trip’s link</button><button id="backup">Copy backup link</button><button id="restore">Restore from a link</button></div><div id="shareout" role="status"></div><div id="bout" role="status"></div><div id="rbox" hidden><label>Paste a backup, setup or trip link<input id="rlink" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></label></div></div></section>
 <details class="band"><summary class="in"><h2>What is live and what is an estimate</h2></summary><div class="in">
 <p><b>Updates by itself:</b> FAA airport delays and airport forecasts, about every 15 minutes. Updates can run late, so check the time shown.</p>
-<p><b>You enter:</b> travel minutes and posted security waits, plus flight details and delays unless you look them up. No free traffic or security feed works here.</p>
+<p><b>With lookup set up:</b> flight details, gates and delays, and drive time with traffic from <a href="https://www.tomtom.com/" target="_blank" rel="noopener">TomTom</a>. Your starting address goes to TomTom through your own lookup service. A number you type is never replaced unless you ask.</p>
+<p><b>You enter:</b> transit minutes and posted security waits. No free security feed works here.</p>
 <p><b>Your trips:</b> saved only in this browser. To use one on another phone, copy its trip link. The link contains your trip details, including the starting address.</p>
 <p><b>Estimates:</b> security, counter, walking, pet relief and boarding-start times, plus the safety cushion. These are planning assumptions, not measured odds, so the "how sure" setting is a guide. LaGuardia and JFK show security waits on their own sites, but the page can’t read them, so type in the posted number. It replaces the typical wait and keeps the safety margin.</p>
 <p><b>Check-in cutoffs:</b> United, Delta, American, Southwest, JetBlue and Alaska rules are built in from published guidance. Other airlines use 45 minutes domestic and 60 international. Confirm with your airline.</p>
@@ -93,7 +95,7 @@ summary h2{margin:0}summary small{font-size:14px;overflow-wrap:anywhere}details.
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const T=['flight','apt','date','dep','term','tz','from','mode','mins','conf','wait','dest','late','gate','aterm','agate'],C=['pre','touch','bags','dog','intl'];
-const DEF={flight:'',apt:'LGA',date:'',dep:'',term:'',tz:'America/New_York',from:'',mode:'uber',mins:'',cush:'20',food:'0',board:'35',conf:'1',wait:'',dest:'',late:'',gate:'',aterm:'',agate:'',filled:0,adj:{},done:{},pre:true,touch:false,bags:false,dog:false,intl:false};
+const DEF={flight:'',apt:'LGA',date:'',dep:'',term:'',tz:'America/New_York',from:'',mode:'uber',mins:'',cush:'20',food:'0',board:'35',conf:'1',wait:'',dest:'',late:'',gate:'',aterm:'',agate:'',filled:0,tt:null,adj:{},done:{},pre:true,touch:false,bags:false,dog:false,intl:false};
 const ALL='DL UA AA AS WN',TOUCH={LGA:'DL UA AA WN',JFK:'DL AA AS',EWR:'DL UA AA',HPN:'DL UA AA',PHX:ALL,ANC:'DL UA AA AS',LAX:ALL,SFO:ALL,SAN:ALL,SMF:ALL,SNA:ALL,SJC:ALL,OAK:'WN',DEN:ALL,BDL:'DL UA AA WN',MCO:ALL,TPA:ALL,MIA:'DL UA AA AS',FLL:'UA AA AS WN',JAX:'DL UA AA WN',ATL:ALL,HNL:ALL,BOI:ALL,ORD:ALL,MDW:'DL WN',IND:ALL,CVG:ALL,MSY:ALL,BWI:ALL,BOS:ALL,DTW:ALL,MSP:'DL UA AA AS',STL:ALL,MCI:ALL,LAS:ALL,ABQ:ALL,BUF:ALL,CLT:'DL UA AA WN',RDU:'DL UA AA',CLE:ALL,CMH:ALL,PDX:ALL,PHL:ALL,PIT:ALL,PVD:'DL UA AA WN',CHS:ALL,BNA:ALL,DFW:'DL UA AA',IAH:'DL UA AA AS',AUS:ALL,SAT:ALL,SLC:'DL AA AS WN',IAD:ALL,DCA:ALL,SEA:ALL,MKE:ALL};
 const F=(s)=>s.trim().split('\n').map(l=>{const[n,k,w,h]=l.split('|');return{n,k,w,h}});
 const FOOD={
@@ -199,6 +201,8 @@ const t=()=>({...DEF,...(trips[cur]||{})}),air=f=>(f.flight.toUpperCase().match(
 const epoch=(d,h,tz)=>{if(!d||!h)return NaN;const u=Date.parse(d+'T'+h+':00Z');if(isNaN(u))return NaN;const off=x=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(x).map(q=>[q.type,q.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-x};let r=u-off(u);return u-off(r)};
 const clock=(ms,tz)=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz});
 function cutoff(f){const a=air(f),b=f.bags||f.dog;if(f.intl)return 60;if(a==='DL')return f.apt==='JFK'?(b?60:45):(b?45:30);if(a==='AS')return 50;if(a==='WN')return b?45:10;return 45}
+// tt: the last automatic drive time. It counts only while the minutes still match, so a typed number is never replaced.
+const ttOk=f=>!!f.tt&&String(f.tt.m)===String(f.mins);
 function calc(f,lv,delay=0){
  const tl=TOUCH[f.apt]?.split(' ').includes(air(f)),useT=f.pre&&f.touch&&tl,desk=f.bags||f.dog,adj=f.adj||{};
  let sec=useT?[5,15]:f.pre?[10,25]:[25,45];const w=f.pre?lv?.waitPre:lv?.waitStd;if(w>sec[0]&&w<240)sec=[+w,w*1.6];
@@ -208,7 +212,7 @@ function calc(f,lv,delay=0){
  const put=(k,n,v,x,d,fld)=>{const v2=fld?v:Math.max(0,v+(+adj[k]||0));S.push({k,n,v:v2,x,d,fld,base:v,moved:!fld&&v2!==v})};
  if(f.mode==='uber')put('ride','Uber pickup',5,10,'Request it this early. Reserve ahead outside a city.');
  if(f.mode==='transit')put('ride','Transit wait',5,10,'Allowance for a missed train or bus.');
- put('travel','Get to the airport',tr,tr*(f.mode==='transit'?.2:.3),'Not live traffic. Check Maps first.','mins');
+ put('travel','Get to the airport',tr,tr*(f.mode==='transit'?.2:.3),ttOk(f)?'Drive time with traffic, from TomTom.':'Your number, not live traffic. Check Maps first.','mins');
  put('wx','Weather buffer',0,0,lv?.weather||'No forecast for that time yet.');
  put('road','Road disruption buffer',0,0,'Road closures and crashes aren’t checked here. Add time if Maps shows trouble.');
  put('entry','Terminal entry',5,5,'Curb to the counter or security.');
@@ -240,6 +244,7 @@ function render(){
  $('track').href='https://www.google.com/search?q='+encodeURIComponent((f.flight||'')+' flight status');$('share').disabled=!trips[cur];
  $('fillbox').hidden=!trips[cur];$('lstat').textContent=own('code')&&own('lookup')?'Flight lookup is set up here: address and access code saved.':'Flight lookup isn’t set up here. Tap “Restore from a link” and paste your setup or backup link, or tap “Fill in flight details” on a trip.';$('relook').hidden=!own('code');$('relook').style.display=own('code')?'':'none';$('fill').textContent=f.filled?'Update flight details':'Fill in flight details';
  $('maps').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent((f.apt||'')+' airport'+(f.term?' terminal '+f.term:''))+(f.from?'&origin='+encodeURIComponent(f.from):'')+'&travelmode='+(f.mode==='transit'?'transit':'driving');
+ driveView(f);
  const pw={LGA:'https://www.laguardiaairport.com/',JFK:'https://www.jfkairport.com/',EWR:'https://www.newarkairport.com/',MYR:'https://www.flymyrtlebeach.com/flight-information/tsa-security/'}[f.apt];$('paw').hidden=!pw;$('paw').style.display=pw?'':'none';if(pw)$('paw').href=pw;
  $('todo').innerHTML=trips[cur]?CK(f).map(([k,n])=>`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`).join(''):'';{const l=trips[cur]?CK(f):[];$('tsum').textContent=l.length?l.filter(([k])=>f.done?.[k]).length+' of '+l.length+' done':''}$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();
  for(const i of['why','later','flag','spread'])$(i).textContent='';$('steps').innerHTML=$('zero').innerHTML='';
@@ -292,7 +297,8 @@ function cards(){const day=f=>new Date(f.date+'T12:00:00').toLocaleDateString('e
  $('cards').innerHTML=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||'')).map(i=>{const f={...DEF,...trips[i]},r=calc(f,info(f)),ok=!isNaN(r.D);return `<article class="card${i===cur?' on':''}"><strong>${esc(f.flight||'New flight')}</strong><small>${ok?esc(day(f))+' at '+clock(r.D,f.tz):'Add a date and time'}</small><small>${esc(f.apt)}${f.from?' from '+esc(f.from):''}</small><p class="lv">${!ok?'':+f.mins?'Leave by '+clock(r.leave,f.tz):'Add travel minutes'}</p><div class="row"><button data-e="${esc(i)}">Edit</button><button data-d="${esc(i)}">${sure.id===i?'Tap again to delete':'Delete'}</button></div></article>`}).join('')||'<p>No flights saved yet.</p>'}
 let sure={};const save=()=>{try{localStorage.trips=JSON.stringify(trips)}catch{$('flag').textContent='This browser isn’t saving trips. They’ll be gone when you close the page.'}};
 function put(ch,id=cur){if(!trips[id])return;trips[id]={...DEF,...trips[id],...ch};render();save()}
-function edit(e){if(!trips[cur]||['code','url'].includes(e?.target.id))return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;
+function edit(e){if(!trips[cur]||['code','url'].includes(e?.target.id))return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;const was=t();
+ if(ttOk(was)&&f.mins===was.mins&&(f.from!==was.from||f.apt!==was.apt||(f.mode==='transit')!==(was.mode==='transit'))){f.mins='';f.tt=null}
  if(f.intl!==!!trips[cur].intl)f.board=f.intl?'50':'35';if(['flight','date','apt'].some(k=>f[k]!==t()[k])){if(trips[cur].filled)f.term=f.gate=f.aterm=f.agate='';if(trips[cur].filled)$('fd').open=true;f.filled=0}put(f)}
 $('steps').onclick=$('zero').onclick=e=>{const b=e.target.closest('button');if(!b||!trips[cur])return;const k=b.dataset.s.slice(0,-1),d=b.dataset.s.endsWith('+')?5:-5,f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;
  if(s.fld)put({[s.fld]:String(Math.max(k==='board'?10:0,Math.round(s.v)+d))});else put({adj:{...f.adj,[k]:Math.max(0,s.v+d)-s.base}})};
@@ -323,8 +329,8 @@ const bare=x=>String(x||'').replace(/^(terminal|gate)\s*/i,'').slice(0,20);
 function useLeg(id,x,at,auto){if(!trips[id])return;const d=x.dep,a=x.arr,[date,dep]=localParts(d.local),z=zone(d),u=utcMs(d.utc),v=utcMs(d.revisedUtc),late=u&&v?Math.round((v-u)/6e4):null,intl=!!(d.country&&a.country&&d.country!==a.country),was={...DEF,...trips[id]},from=d.iata.toUpperCase(),to=a.iata.toUpperCase();
  const same=was.apt===from&&was.date===date&&(!was.dest||was.dest===to),old=k=>same?was[k]:'';
  const ch={term:bare(d.terminal)||old('term'),gate:bare(d.gate).slice(0,10)||old('gate'),aterm:bare(a.terminal)||old('aterm'),agate:bare(a.gate).slice(0,10)||old('agate'),late:late===null?old('late'):late>=5?String(late):'',filled:at};
- if(!auto){setZone(z);Object.assign(ch,{apt:from,dest:to,date,dep,intl});if(z)ch.tz=z;if(intl!==!!was.intl)ch.board=intl?'50':'35';if(cur!==id)choose(id);$('fd').open=false}
- put(ch,id);const st=String(x.status||'').toLowerCase(),moved=auto&&dep&&dep!==was.dep,gone=/cancel/.test(st);if(cur!==id||(auto&&!moved&&!gone&&!(late>=5)))return;
+ if(!auto){setZone(z);Object.assign(ch,{apt:from,dest:to,date,dep,intl});if(z)ch.tz=z;if(intl!==!!was.intl)ch.board=intl?'50':'35';if(was.apt!==from&&ttOk(was))Object.assign(ch,{mins:'',tt:null});if(cur!==id)choose(id);$('fd').open=false}
+ put(ch,id);if(!auto)autoDrive(true);const st=String(x.status||'').toLowerCase(),moved=auto&&dep&&dep!==was.dep,gone=/cancel/.test(st);if(cur!==id||(auto&&!moved&&!gone&&!(late>=5)))return;
  $('fillout').innerHTML=`<p>${auto?'':`<b>${esc(from)} to ${esc(to||'?')}, ${esc(legTime(d))}.</b> `}${late>=5?`Posted ${late} minutes late. `:''}${gone?'<span class="warn">Listed as cancelled. Check with the airline.</span> ':''}${moved?`The schedule now shows ${esc(legTime(d))}. Tap “Update flight details” to use it. `:''}${z||auto?'':'Set the time zone yourself. '}Check these against your booking.</p><small>Flight data by <a href="https://aerodatabox.com/" target="_blank" rel="noopener">AeroDataBox</a>.</small>`;
  if(auto&&(gone||moved)){$('note').hidden=false;$('note').textContent=gone?'This flight is listed as cancelled. Check with the airline.':`The schedule now shows a ${legTime(d)} departure. Check “Your trip” below.`}}
 const ERR={limit:'The free lookups for this month are used up. Enter the details yourself.',key:'The flight-data key isn’t working. Check it in Cloudflare.',setup:'The lookup service isn’t set up yet. Check its key and access code in Cloudflare.',input:'Check the flight number and date. A flight number looks like UA 123.'};
@@ -341,6 +347,27 @@ async function fill(auto=false){const f=t(),id=cur,o=auto?{}:$('fillout');if(bus
   o.innerHTML='<p>This number has more than one flight that day. Which is yours?</p><div class="row">'+j.flights.map((x,i)=>`<button data-i="${i}">${esc(x.dep.iata)} to ${esc(x.arr.iata||'?')}, ${esc(legTime(x.dep))}</button>`).join('')+'</div>';
   o.onclick=e=>{const b=e.target.closest('button');if(b){o.onclick=null;useLeg(id,j.flights[b.dataset.i],j.checked)}}
  }catch(e){o.textContent=(e.name==='Error'&&e.message)||'The lookup didn’t go through. Check your connection and the lookup address, or enter the details yourself.'}finally{busy=false;$('fill').disabled=false;gates(t())}}
+// Drive time with traffic for the planned leave time. The leave time depends on the drive, so ask again until both settle.
+let driving=false,said={};const drove={},dkey=f=>[f.from,f.apt,f.term,f.date,f.dep].join('|'),canDrive=f=>f.mode!=='transit'&&f.from.trim().length>4&&/^[A-Z]{3}$/.test(f.apt)&&epoch(f.date,f.dep,f.tz)>Date.now();
+const DERR={method:'Automatic travel time needs an update to your lookup in Cloudflare. Type the minutes for now.',travelsetup:'Add your TomTom key in Cloudflare to use automatic travel time. Type the minutes for now.',travelkey:'TomTom refused the request. Check the key in Cloudflare, or the free monthly allowance is used up.',travellimit:'The travel time limit is reached. Type the minutes for now.',address:'That address wasn’t found near this airport. Add the town and state.',route:'No driving route was found. Check the address, or type the minutes.',input:'Check the address and the airport code.',code:'The saved access code didn’t work. Open Lookup settings to fix it.'};
+function driveView(f){const a=ttOk(f),b=$('drive'),o=$('tout'),x=f.tt;b.hidden=f.mode==='transit';b.style.display=b.hidden?'none':'';b.disabled=!trips[cur]||driving;b.textContent=driving?'Checking…':a?'Update travel time':'Get travel time';
+ const m=said.id===cur?said.m:'';o.textContent=[m,a?`${x.m} min with traffic, leaving ${clock(x.dep,f.tz)}. From ${x.from} to ${x.to}. Checked ${when(x.at)}, TomTom.${x.rough?' This address is only an approximate match. Add the town and state.':''}`:!m&&+f.mins&&f.mode!=='transit'?'Using your number. It won’t change unless you tap Get travel time or clear it.':!m&&f.mode==='transit'?'Type transit minutes yourself. Google Maps shows them.':''].filter(Boolean).join(' ')}
+async function drive(force){const id=cur,f=t(),say=m=>{said={id,m}};if(!id||driving||f.mode==='transit'||(!force&&f.mins&&!ttOk(f)))return;
+ if(!canDrive(f)){if(force){say('Enter the starting address, airport, date and departure time first.');render()}return}
+ const code=own('code'),base=own('lookup');if(!code||!base){if(force){setup('Travel time uses the same lookup settings.');$('fillbox').scrollIntoView({block:'center'})}return}
+ driving=true;drove[id]=Date.now();said={};render();
+ const start=m=>{const r=calc({...f,mins:m},info(f)),i=r.S.findIndex(s=>s.k==='travel');return Math.max(Date.now(),r.leave+r.S.slice(0,i).reduce((q,s)=>q+s.v,0)*6e4)};
+ try{let at=start(f.mins),j;for(let i=0;i<3;i++){const r=await fetch(base+'/',{method:'POST',headers:{Authorization:'Bearer '+encodeURIComponent(code)},body:JSON.stringify({from:f.from.trim(),apt:f.apt,term:f.term,depart:at}),signal:AbortSignal.timeout(35000)});j=await r.json();if(!r.ok)throw Error(DERR[j.error]||'');
+   const n=start(String(j.minutes));if(Math.abs(n-at)<=6e5)break;at=n}
+  const now=trips[id]&&{...DEF,...trips[id]};if(!now||now.mins!==f.mins||now.mode==='transit'||dkey(now)!==dkey(f))return;
+  put({mins:String(j.minutes),tt:{m:j.minutes,from:String(j.from),to:String(j.to),rough:!!j.rough,dep:j.depart,at:j.checked,k:dkey(f)}},id)
+ }catch(e){say((e.name==='Error'&&e.message)||'Travel time didn’t load. Check your connection, or type the minutes.')}finally{driving=false;render();const n=t();if(cur===id&&dkey(n)!==dkey(f))autoDrive(true)}}
+// Runs after a change to the trip, or while the app is open: every 15 minutes in the last 3 hours before leaving, every 12 hours in the week before.
+function autoDrive(changed){const f=t(),n=Date.now();if(document.hidden||!trips[cur]||!own('code')||!own('lookup')||!canDrive(f)||(f.mins&&!ttOk(f)))return;
+ if(changed){if(!ttOk(f)||f.tt.k!==dkey(f))drive();return}
+ const left=calc(f,info(f)).leave-n,every=left<108e5?9e5:432e5;if(left<0||left>6048e5||n-(drove[cur]||0)<9e5||(ttOk(f)&&n-f.tt.at<every)||$('form').contains(document.activeElement))return;drive()}
+$('drive').onclick=()=>drive(true);
+for(const i of['from','apt','term','date','dep','mode'])$(i).addEventListener('change',()=>{said={};autoDrive(true);driveView(t())});
 // The service remembers answers for 10 minutes, so quick repeat taps cost nothing. Automatic checks run only in the
 // last 6 hours before departure, at most every 30 minutes, and only while the app is open.
 const tried={};function autoGate(){const f=t(),D=epoch(f.date||'x',f.dep||'x',f.tz)+(+f.late||0)*6e4,n=Date.now();if(document.hidden||!trips[cur]||!f.filled||!(D>n&&D<n+216e5)||n-f.filled<18e5||n-(tried[cur]||0)<18e5||$('form').contains(document.activeElement))return;tried[cur]=n;fill(true)}
@@ -371,6 +398,7 @@ function fromSetup(){if(!location.hash.startsWith('#setup='))return;const l=read
  if(!l){o.textContent='That setup link couldn’t be read. Copy it again.';return}const done=()=>{saveSetup(l.u,l.c);o.textContent='Flight lookup is set up on this device.';render()};
  if(own('code')&&(own('code')!==l.c||own('lookup')!==l.u)){o.innerHTML='This link would replace your saved lookup settings. <button>Replace them</button>';o.querySelector('button').onclick=done}else done()}
 function clean(x){const f={};for(const k of[...T,'cush','food','board'])if(['string','number'].includes(typeof x[k]))f[k]=String(x[k]).slice(0,200);for(const k of C)f[k]=x[k]===true;if(x.filled>0&&x.filled<=Date.now())f.filled=+x.filled;
+ const d=x.tt;f.tt=d&&typeof d==='object'&&+d.m>0&&d.at>0&&d.at<=Date.now()&&d.dep>0&&d.dep<9e14?{m:+d.m,from:String(d.from||'').slice(0,200),to:String(d.to||'').slice(0,100),rough:d.rough===true,dep:+d.dep,at:+d.at,k:String(d.k||'').slice(0,400)}:null;
  for(const k of['adj','done']){f[k]={};if(x[k]&&typeof x[k]==='object')for(const[i,v]of Object.entries(x[k]).slice(0,30))if(/^\w+$/.test(i))f[k][i]=k==='adj'?Math.max(-600,Math.min(600,+v||0)):v===true}
  try{new Intl.DateTimeFormat('en-US',{timeZone:f.tz})}catch{f.tz=DEF.tz}return f}
 const tidy=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
@@ -389,6 +417,6 @@ $('rlink').addEventListener('input',()=>{const x=$('rlink').value;if(!/#|%23/.te
 try{trips=JSON.parse(localStorage.trips||'{}')||{}}catch{}
 if(!trips[cur]){const day=new Date(Date.now()-864e5).toISOString().slice(0,10),k=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||''));cur=k.find(i=>trips[i].date>=day)||k[0]||null}
 fromSetup();fromBackup();fromLink();addEventListener('hashchange',()=>{fromSetup();fromBackup();fromLink()});addEventListener('storage',e=>{if(e.key==='trips'){try{trips=JSON.parse(e.newValue||'{}')||{}}catch{}render()}});
-fold();render();load();setInterval(()=>{if(!$('form').contains(document.activeElement))render()},30000);setInterval(load,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();autoGate()}});autoGate();setInterval(autoGate,6e4);
+fold();render();load();setInterval(()=>{if(!$('form').contains(document.activeElement))render()},30000);setInterval(load,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();autoGate();autoDrive()}});autoGate();autoDrive();setInterval(()=>{autoGate();autoDrive()},6e4);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>

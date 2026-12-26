@@ -17,7 +17,7 @@ Trips stay in the browser that entered them. They are never sent to GitHub. "Cop
 
 ## Limits
 
-- No live traffic or security waits. Flight details need the lookup service below.
+- No live security waits. Flight details and drive times need the lookup service below.
 - GitHub can run scheduled jobs late. It also turns them off in a public repository after 60 days without activity; turn them back on in the Actions tab.
 - Forecasts cover roughly the next 24 to 30 hours.
 
@@ -29,7 +29,11 @@ The site is public, so it can't hold a flight-data key. `lookup/` keeps the key 
 2. [Deploy the lookup to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/bertgas/leave-time/tree/main/lookup). Enter the key as `RAPIDAPI_KEY` and make up an `ACCESS_CODE` of at least 12 characters.
 3. In the app, tap **Fill in flight details** and enter the Worker's address and the access code. Both stay on that device. **Change lookup settings > Copy setup link** sets up another device in one step.
 
-Never commit the key, the access code or the Worker's address. Tests: `cd lookup && node --test`.
+**Drive times (optional).** Create a free [TomTom key](https://my.tomtom.com/keys) and add it to the Worker as a secret named `TOMTOM_KEY`. TomTom's free plan [blocks requests past the allowance](https://docs.tomtom.com/platform/documentation/my-tomtom/freemium-and-pay-as-you-grow-faqs) instead of billing, and the Worker also stops at 2,000 TomTom calls in any 31 days. The starting address is sent to TomTom and remembered on Cloudflare for about a day. Airport positions come from [OurAirports](https://ourairports.com/data/) (public domain).
+
+**Updating.** The deploy button makes Cloudflare its own copy of `lookup/`. To deploy straight from this repository instead, open the Worker's **Settings > Builds**, disconnect the copy, connect this repository, and set the root directory to `lookup`. Pushes then update the Worker.
+
+Never commit a key, the access code or the Worker's address. Tests: `cd lookup && node --test`.
 
 ## Run it locally
 
