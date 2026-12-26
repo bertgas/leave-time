@@ -23,7 +23,7 @@ function setup(vars = {}, provider = () => Response.json([leg('AAA', 'BBB', '10:
     worker.fetch(new Request(`https://x/?flight=${flight}&date=${date}`, { headers: { Authorization: 'Bearer ' + encodeURIComponent(code) } }), env);
   const drive = (body = {}, code = 'long enough code') => worker.fetch(new Request('https://x/', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent(code) },
     body: JSON.stringify({ from: '1 Main St', apt: 'LGA', term: 'B', depart: Date.now() + 864e5, ...body }) }), env);
-  return { ask, calls, env, drive };
+  return { ask, calls, env, drive, map };
 }
 
 test('parses flight numbers', () => {
@@ -115,4 +115,13 @@ test('drive calls stop at the cap, and flight lookups keep working', async () =>
   assert.equal((await (await drive()).json()).error, 'travellimit');
   assert.equal(calls.length, 3);
   assert.equal((await ask('ZZ123')).status, 200);
+});
+
+test('a phone position skips the address search and is never stored', async () => {
+  const { drive, calls, map } = setup({ TOMTOM_KEY: 'tk' }, tomtom());
+  const j = await (await drive({ from: undefined, at: { lat: 40.1234, lon: -73.5 } })).json();
+  assert.deepEqual([j.minutes, j.from], [31, 'your current location']);
+  assert.ok(calls.at(-1).url.includes('/40.1234,-73.5:') && !calls.some(c => c.url.includes('/geocode/')));
+  assert.ok(!JSON.stringify([...map]).includes('40.1234'));
+  for (const at of [{ lat: 91, lon: 0 }, { lat: '1', lon: 2 }, {}, 'x']) assert.equal((await drive({ at })).status, 400);
 });

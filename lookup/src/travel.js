@@ -8,8 +8,10 @@ const fail = (error, status = 502) => Object.assign(Error(error), { error, statu
 export function readTrip(b, now = Date.now()) {
   const from = String(b?.from || '').replace(/\s+/g, ' ').trim(), term = String(b?.term || '').replace(/[^\w ]/g, '').trim().slice(0, 12);
   const apt = String(b?.apt || '').toUpperCase(), depart = Number(b?.depart);
-  if (from.length < 5 || from.length > 200 || !airport(apt) || !(depart < now + 364 * DAY)) return null;
-  return { from, apt, term, depart };
+  const lat = b?.at?.lat, lon = b?.at?.lon, at = Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && typeof lat === 'number' && typeof lon === 'number' ? { lat, lon } : null;
+  if (b?.at ? !at : from.length < 5 || from.length > 200) return null;
+  if (!airport(apt) || !(depart < now + 364 * DAY)) return null;
+  return at ? { at, apt, term, depart } : { from, apt, term, depart };
 }
 
 async function call(env, spend, path, params) {
@@ -58,8 +60,9 @@ async function finish(env, spend, apt, term, center) {
 }
 
 export async function travel(env, store, spend, trip, now = Date.now()) {
-  const center = airport(trip.apt), text = `${trip.from.toLowerCase()}|${trip.apt}`;
-  const a = await remember(store, `g:a:${text}`, now, () => start(env, spend, trip.from, center));
+  const center = airport(trip.apt);
+  // A phone's position is used once and never stored.
+  const a = trip.at ? { ...trip.at, name: 'your current location', rough: false } : await remember(store, `g:a:${trip.from.toLowerCase()}|${trip.apt}`, now, () => start(env, spend, trip.from, center));
   const b = await remember(store, `g:b:${trip.apt}:${trip.term.toLowerCase()}`, now, () => finish(env, spend, trip.apt, trip.term, center));
   const later = trip.depart > now + 12e4;
   const j = await call(env, spend, `/routing/1/calculateRoute/${a.lat},${a.lon}:${b.lat},${b.lon}/json`,
