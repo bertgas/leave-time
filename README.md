@@ -13,7 +13,7 @@ In the repository, open **Settings > Pages** and set **Source** to **GitHub Acti
 
 ## Where trips are kept
 
-Trips stay in the browser that entered them. They are never sent to GitHub. "Copy trip link" puts one trip in the link itself, after the `#`, so anyone with that link can read it, including the starting address.
+Trips stay in the browser that entered them. They are never sent to GitHub. "Copy backup link" puts every trip and the lookup settings in one private link. "Copy trip link" puts one trip in the link itself, after the `#`, so anyone with that link can read it, including the starting address.
 
 ## Limits
 
