@@ -52,7 +52,7 @@ a{color:inherit}
 <label>Flight number<input id="flight" autocomplete="off" placeholder="UA 123"></label>
 <label>Date<input id="date" type="date"></label>
 <div class="w" id="fillbox" hidden><div class="row"><button id="fill">Fill in flight details</button><button id="relook" hidden>Change lookup settings</button></div>
-<form id="codebox" hidden><label>Lookup address, or paste a setup link<input id="url" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="https://….workers.dev"></label><label style="margin-top:8px">Access code<input id="code" type="password" autocomplete="current-password"></label><div class="row" style="margin-top:8px"><button>Save and look up</button><button type="button" id="setlink">Copy setup link</button></div><small>Saved on this device. The setup link holds your access code, so send it only to someone you trust.</small></form>
+<form id="codebox" hidden><label>Lookup address, or paste a setup or backup link<input id="url" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="https://….workers.dev"></label><label style="margin-top:8px">Access code<input id="code" type="password" autocomplete="current-password"></label><div class="row" style="margin-top:8px"><button>Save and look up</button><button type="button" id="setlink">Copy setup link</button></div><small>Saved on this device. The setup link holds your access code, so send it only to someone you trust.</small></form>
 <div id="fillout" role="status"></div></div>
 <label>Departure airport<input id="apt" maxlength="3" placeholder="LGA"></label>
 <label>Arrival airport<input id="dest" maxlength="3" placeholder="Optional"></label>
@@ -79,7 +79,7 @@ a{color:inherit}
 <section class="band soft"><div class="in"><div class="row sp"><h2>Airport checks</h2><button id="go">Refresh</button></div>
 <p id="lmsg" role="status"></p><dl id="live"></dl></div></section>
 <section class="band"><div class="in"><h2 id="fh">Food and coffee</h2><div class="row"><button id="coffee" aria-pressed="false">Coffee only</button><a class="btn" id="ff" target="_blank" rel="noopener">Search for more</a></div><p id="fnote"></p><div class="food" id="foods"></div></div></section>
-<section class="band"><div class="in"><div class="row sp"><h2>Your flights</h2><button id="add2">Add a flight</button></div><div class="cards" id="cards"></div><div class="row" style="margin-top:12px"><button id="backup">Copy backup link</button><button id="restore">Restore from a link</button></div><div id="bout" role="status"></div><div id="rbox" hidden><label>Paste a backup, setup or trip link<input id="rlink" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></label></div></div></section>
+<section class="band"><div class="in"><div class="row sp"><h2>Your flights</h2><button id="add2">Add a flight</button></div><div class="cards" id="cards"></div><p id="lstat" style="margin-top:12px"></p><div class="row"><button id="backup">Copy backup link</button><button id="restore">Restore from a link</button></div><div id="bout" role="status"></div><div id="rbox" hidden><label>Paste a backup, setup or trip link<input id="rlink" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></label></div></div></section>
 <section class="band soft"><div class="in"><h2>What is live and what is an estimate</h2>
 <p><b>Updates by itself:</b> FAA airport delays and airport forecasts, about every 15 minutes. Updates can run late, so check the time shown.</p>
 <p><b>You enter:</b> travel minutes and posted security waits, plus flight details and delays unless you look them up. No free traffic or security feed works here.</p>
@@ -233,7 +233,7 @@ function render(){
  setZone(f.tz);for(const i of T)if(document.activeElement!==$(i))$(i).value=f[i];for(const i of C)$(i).checked=!!f[i];
  for(const e of $('form').querySelectorAll('input,select'))e.disabled=!trips[cur];
  $('track').href='https://www.google.com/search?q='+encodeURIComponent((f.flight||'')+' flight status');$('share').disabled=!trips[cur];
- $('fillbox').hidden=!trips[cur];$('relook').hidden=!own('code');$('relook').style.display=own('code')?'':'none';$('fill').textContent=f.filled?'Update flight details':'Fill in flight details';
+ $('fillbox').hidden=!trips[cur];$('lstat').textContent=own('code')&&own('lookup')?'Flight lookup is set up here: address and access code saved.':'Flight lookup isn’t set up here. Tap “Restore from a link” and paste your setup or backup link, or tap “Fill in flight details” on a trip.';$('relook').hidden=!own('code');$('relook').style.display=own('code')?'':'none';$('fill').textContent=f.filled?'Update flight details':'Fill in flight details';
  $('maps').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent((f.apt||'')+' airport'+(f.term?' terminal '+f.term:''))+(f.from?'&origin='+encodeURIComponent(f.from):'')+'&travelmode='+(f.mode==='transit'?'transit':'driving');
  const pw={LGA:'https://www.laguardiaairport.com/',JFK:'https://www.jfkairport.com/',EWR:'https://www.newarkairport.com/',MYR:'https://www.flymyrtlebeach.com/flight-information/tsa-security/'}[f.apt];$('paw').hidden=!pw;$('paw').style.display=pw?'':'none';if(pw)$('paw').href=pw;
  $('todo').innerHTML=trips[cur]?CK(f).map(([k,n])=>`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`).join(''):'';$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();
@@ -315,7 +315,7 @@ function useLeg(id,x,at,auto){if(!trips[id])return;const d=x.dep,a=x.arr,[date,d
  $('fillout').innerHTML=`<p>${auto?'':`<b>${esc(from)} to ${esc(to||'?')}, ${esc(legTime(d))}.</b> `}${late>=5?`Posted ${late} minutes late. `:''}${gone?'<span class="warn">Listed as cancelled. Check with the airline.</span> ':''}${moved?`The schedule now shows ${esc(legTime(d))}. Tap “Update flight details” to use it. `:''}${z||auto?'':'Set the time zone yourself. '}Check these against your booking.</p><small>Flight data by <a href="https://aerodatabox.com/" target="_blank" rel="noopener">AeroDataBox</a>.</small>`;
  if(auto&&(gone||moved)){$('note').hidden=false;$('note').textContent=gone?'This flight is listed as cancelled. Check with the airline.':`The schedule now shows a ${legTime(d)} departure. Check “Your trip” below.`}}
 const ERR={limit:'The free lookups for this month are used up. Enter the details yourself.',key:'The flight-data key isn’t working. Check it in Cloudflare.',setup:'The lookup service isn’t set up yet. Check its key and access code in Cloudflare.',input:'Check the flight number and date. A flight number looks like UA 123.'};
-function setup(m=''){$('url').value=own('lookup');$('codebox').hidden=false;$('fillout').textContent=m;$(own('lookup')?'code':'url').focus()}
+function setup(m=''){$('url').value=own('lookup');$('code').value=own('code');$('codebox').hidden=false;$('fillout').textContent=m;$(own('lookup')?'code':'url').focus()}
 async function fill(auto=false){const f=t(),id=cur,o=auto?{}:$('fillout');if(busy||!id)return;if(!f.flight||!f.date){o.textContent='Enter the flight number and date first.';return}
  const code=own('code'),base=own('lookup');if(!code||!base){if(!auto)setup();return}
  busy=true;$('fill').disabled=true;o.textContent='Looking up the flight…';asked=id+f.flight+f.date;gates(f);
@@ -336,15 +336,18 @@ $('fill').onclick=()=>{$('codebox').hidden=true;fill()};
 $('relook').onclick=()=>setup();
 // Only a Cloudflare Workers address is accepted, so the code can't be sent somewhere else by a typo.
 const lookupUrl=x=>{x=String(x||'').trim();try{const u=new URL(/^https?:/i.test(x)?x:'https://'+x);return u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')?u.origin:''}catch{return''}};
+// Pasted links can pick up spaces, line breaks, extra words or long dashes. Try the link as is, then with those removed.
+function readLink(x,kind){x=String(x).replace(/%23/g,'#').replace(/%3D/gi,'=').replace(/\u2014/g,'--').replace(/\u2013/g,'-').replace(/[\u200b-\u200d\u2060\ufeff]/g,'');
+ for(const y of[x,x.replace(/\s+/g,'')]){const m=y.match(new RegExp('#'+kind+'=([\\w-]+)'));if(m)try{const v=unpack(m[1]);if(v&&typeof v==='object')return v}catch{}}return null}
 // A setup link carries the address and code after the #, which browsers don't send to the server.
-function readSetup(x){const m=String(x).match(/#setup=([\w-]+)\s*$/);if(!m)return null;try{const v=unpack(m[1]),u=lookupUrl(v.u);return u&&typeof v.c==='string'&&v.c?{u,c:v.c}:null}catch{return null}}
+function readSetup(x){const v=readLink(x,'setup'),u=lookupUrl(v?.u);return u&&typeof v.c==='string'&&v.c?{u,c:v.c}:null}
 const saveSetup=(u,c)=>{keep('lookup',u);keep('code',c);navigator.storage?.persist?.().catch(()=>{})};
 $('codebox').onsubmit=e=>{e.preventDefault();const typed=$('url').value,l=readSetup(typed),u=l?.u||lookupUrl(typed),v=l?.c||$('code').value.trim()||(u===own('lookup')?own('code'):'');
  if(!u){$('fillout').textContent='Enter the lookup address ending in workers.dev, or paste a whole setup link.';return}
  if(!v){$('fillout').textContent='Enter the access code.';return}saveSetup(u,v);$('code').value='';$('codebox').hidden=true;render();fill()};
 $('setlink').onclick=async()=>{const u=own('lookup'),c=own('code'),o=$('fillout');if(!u||!c){o.textContent='Save the address and code first.';return}
  const l=location.href.split('#')[0]+'#setup='+pack({u,c});try{await navigator.clipboard.writeText(l);o.textContent='Setup link copied. Open it on another phone, or paste it into the lookup address box in the home screen app.'}catch{o.innerHTML='<label>Copy this link<input id="slink" readonly></label>';$('slink').value=l;$('slink').select()}};
-$('url').addEventListener('input',()=>{if(readSetup($('url').value))$('codebox').requestSubmit()});
+$('url').addEventListener('input',()=>{const x=$('url').value;if(readSetup(x)){$('codebox').requestSubmit();return}if(readLink(x,'backup')){$('url').value='';const id=cur;fromBackup(x,true);if(own('code')&&own('lookup')){$('codebox').hidden=true;cur=id;render();fill()}else setup($('note').textContent)}});
 // Look up by itself once a new trip has a flight number and date, but never over details already entered.
 for(const i of['flight','date'])$(i).addEventListener('change',()=>{const f=t();if(own('code')&&!f.dep&&/^\s*([A-Z][A-Z0-9]|\d[A-Z])\s*\d{1,4}\s*$/i.test(f.flight)&&f.date&&asked!==cur+f.flight+f.date)fill()});
 $('go').onclick=()=>{$('lmsg').textContent='Refreshing…';load()};
@@ -357,15 +360,19 @@ function fromSetup(){if(!location.hash.startsWith('#setup='))return;const l=read
 function clean(x){const f={};for(const k of[...T,'cush','food','board'])if(['string','number'].includes(typeof x[k]))f[k]=String(x[k]).slice(0,200);for(const k of C)f[k]=x[k]===true;if(x.filled>0&&x.filled<=Date.now())f.filled=+x.filled;
  for(const k of['adj','done']){f[k]={};if(x[k]&&typeof x[k]==='object')for(const[i,v]of Object.entries(x[k]).slice(0,30))if(/^\w+$/.test(i))f[k][i]=k==='adj'?Math.max(-600,Math.min(600,+v||0)):v===true}
  try{new Intl.DateTimeFormat('en-US',{timeZone:f.tz})}catch{f.tz=DEF.tz}return f}
-function fromLink(hash=location.hash){const m=hash.match(/^#trip=([\w-]+)$/);if(!m)return;if(location.hash)history.replaceState(null,'',location.pathname+location.search);try{const f=clean(unpack(m[1])),same=Object.keys(trips).find(i=>f.flight&&trips[i].flight===f.flight&&trips[i].date===f.date);add(f);if(same)$('shareout').textContent='Added as a second copy, because this flight was already saved here.';return true}catch{$('shareout').textContent='That trip link couldn’t be read. Ask for it again.'}}
+const tidy=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
+function fromLink(x=location.hash){if(!x.includes('#trip='))return;tidy();const v=readLink(x,'trip');if(!v){$('note').hidden=false;$('note').textContent='That trip link couldn’t be read. Ask for it again.';return}
+ const f=clean(v),same=Object.keys(trips).find(i=>f.flight&&trips[i].flight===f.flight&&trips[i].date===f.date);add(f);if(same)$('shareout').textContent='Added as a second copy, because this flight was already saved here.';return true}
 // A backup link holds every trip plus the lookup settings. Restoring adds missing trips and never replaces one.
-function fromBackup(hash=location.hash){const m=hash.match(/^#backup=([\w-]+)$/);if(!m)return;if(location.hash)history.replaceState(null,'',location.pathname+location.search);const o=$('note');o.hidden=false;
- try{const b=unpack(m[1]);let n=0,last;for(const[i,x]of Object.entries(b.t||{}).slice(0,200))if(/^[\w-]{1,40}$/.test(i)&&x&&typeof x==='object'&&!Object.hasOwn(trips,i)){trips[i]={...DEF,...clean(x)};last=i;n++}
-  const u=lookupUrl(b.u),had=own('code');if(u&&typeof b.c==='string'&&b.c&&!had)saveSetup(u,b.c);if(!trips[cur]&&last)cur=last;save();render();
-  o.textContent=`Restored ${n} ${n===1?'trip':'trips'}${u&&!had?' and your lookup settings':''}.`;return true}catch{o.textContent='That backup link couldn’t be read. Copy it again.'}}
+// Pasting one also replaces the lookup settings. Just opening one never replaces settings already saved.
+function fromBackup(x=location.hash,pasted=false){if(!x.includes('backup='))return;tidy();const o=$('note'),b=readLink(x,'backup');o.hidden=false;if(!b){o.textContent='That backup link couldn’t be read. Copy it again.';return}
+ let n=0,last;for(const[i,y]of Object.entries(b.t||{}).slice(0,200))if(/^[\w-]{1,40}$/.test(i)&&y&&typeof y==='object'&&!Object.hasOwn(trips,i)){trips[i]={...DEF,...clean(y)};last=i;n++}
+ const u=lookupUrl(b.u),good=u&&typeof b.c==='string'&&b.c,use=good&&(pasted||!own('code')||!own('lookup'));if(use)saveSetup(u,b.c);if(!trips[cur]&&last)cur=last;save();render();
+ o.textContent=`Restored ${n} ${n===1?'trip':'trips'}${use?' and your lookup settings':''}.${good?'':' This backup has no lookup address or access code, because none were saved where you copied it.'}`;return true}
 $('backup').onclick=async()=>{const l=location.href.split('#')[0]+'#backup='+pack({u:own('lookup'),c:own('code'),t:trips}),o=$('bout');try{await navigator.clipboard.writeText(l);o.textContent='Backup link copied. Paste it into Notes to keep it. It includes your trips, starting addresses and access code, so keep it private.'}catch{o.innerHTML='<label>Copy this link<input id="blink" readonly></label>';$('blink').value=l;$('blink').select()}};
 $('restore').onclick=()=>{$('rbox').hidden=false;$('rlink').focus()};
-$('rlink').addEventListener('input',()=>{const x=$('rlink').value.trim(),h=x.slice(x.indexOf('#'));if(!x.includes('#'))return;let ok=fromBackup(h)||fromLink(h);const l=!ok&&readSetup(x);if(l){saveSetup(l.u,l.c);render();ok=true}$('bout').textContent=ok?'Done. Everything in that link is saved here.':'That link couldn’t be read. Copy it again.';if(ok){$('rlink').value='';$('rbox').hidden=true}});
+$('rlink').addEventListener('input',()=>{const x=$('rlink').value;if(!/#|%23/.test(x))return;let m='';const l=readSetup(x);if(l){saveSetup(l.u,l.c);render();m='Your lookup settings are saved on this device.'}else if(fromBackup(x.replace(/%23/g,'#').replace(/%3D/gi,'='),true))m=$('note').textContent;else if(fromLink(x.replace(/%23/g,'#').replace(/%3D/gi,'=')))m='Trip added.';
+ $('bout').textContent=m||'That link couldn’t be read. Copy it again.';if(m){$('rlink').value='';$('rbox').hidden=true}});
 try{trips=JSON.parse(localStorage.trips||'{}')||{}}catch{}
 if(!trips[cur]){const day=new Date(Date.now()-864e5).toISOString().slice(0,10),k=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||''));cur=k.find(i=>trips[i].date>=day)||k[0]||null}
 fromSetup();fromBackup();fromLink();addEventListener('hashchange',()=>{fromSetup();fromBackup();fromLink()});addEventListener('storage',e=>{if(e.key==='trips'){try{trips=JSON.parse(e.newValue||'{}')||{}}catch{}render()}});
