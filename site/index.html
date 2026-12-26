@@ -9,6 +9,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+/* No double-tap zoom on controls that get tapped fast. Pinch zoom still works. */
+html{overflow-anchor:none}button,.btn,.chip,.ck,summary,#steps,#steps *,#zero,#zero *{touch-action:manipulation}.st button{-webkit-user-select:none;user-select:none}
 .band{padding:12px max(3vw,14px,env(safe-area-inset-right)) 12px max(3vw,14px,env(safe-area-inset-left))}.top{padding-top:max(10px,env(safe-area-inset-top))}.in{max-width:1100px;margin:auto}
 .top{background:var(--y);color:#111}
 h1{font-size:15px;line-height:1.2;margin:0;font-weight:700}h2{font-size:17px;line-height:1.15;margin:0 0 5px}h3{margin:20px 0 4px;font-size:16px}
@@ -32,7 +34,7 @@ ol{list-style:none;margin:0;padding:0}
 ol li{padding:1px 0 0;border-top:1px solid var(--line)}
 ol time{font-weight:800;font-variant-numeric:tabular-nums}small{color:var(--mute);font-size:12px;line-height:1.3;display:block}
 .bar{height:3px;background:var(--line);margin-top:1px}.bar i{display:block;height:100%;background:var(--y)}
-.st button{position:relative}.st{display:flex;align-items:center;flex:none}.st button{width:46px;min-height:38px;padding:0;justify-content:center;border:0;font-size:22px;font-weight:500}.st button::before{content:'';position:absolute;width:28px;height:28px;border:1px solid var(--mute);border-radius:50%}.st span{font-size:14px;white-space:nowrap;width:56px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.st button{position:relative}.st{display:flex;align-items:center;flex:none}.st button{width:46px;min-height:38px;padding:0;justify-content:center;border:0;font-size:22px;font-weight:500}.st button::before{content:'';position:absolute;width:28px;height:28px;border:1px solid var(--mute);border-radius:50%}.st .num{display:flex;align-items:center;justify-content:center;gap:3px;width:64px;min-height:38px;font-size:13px;font-weight:700;cursor:text}.st .num input{width:32px;height:28px;min-height:0;margin:0;padding:0;border:0;border-bottom:1px solid var(--mute);border-radius:0;font-size:16px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 #gates{margin:6px 0 0;max-width:640px}#gates[hidden]{display:none}#gates .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);border-top:1px solid #111;padding:3px 0;gap:10px;align-items:end}#gates b{display:block;font-size:17px;line-height:1.15;overflow-wrap:anywhere}#gates .no{font-size:13px;font-weight:500;line-height:1.3}#gates small{color:#111}#gates .row{border-top:1px solid #111;padding-top:6px}
 .leg{display:flex;align-items:center;gap:10px}.leg>div:first-child{flex:1}.leg b{display:block;font-size:14px;line-height:1.2}.leg time{margin-right:6px}#zero{margin:5px 0 6px}#zero button{font-weight:600;font-size:13px;padding:2px 10px;border-width:1px;border-radius:22px}#zero .row{gap:6px;margin-top:4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}.card{border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}.card.on{border-color:var(--ink)}.card strong{font-size:16px;display:block}.card .lv{font-size:15px;font-weight:800}
@@ -243,6 +245,17 @@ const CK=f=>[['id','Government ID for each adult'],f.intl&&['pass','Passports, a
 // The person's own checklist items, used on every trip. Checkmarks stay with each trip.
 let items=[];const tidyItems=a=>(Array.isArray(a)?a:[]).filter(x=>x&&/^c\w{1,20}$/.test(x.id)&&typeof x.n==='string'&&x.n.trim()).slice(0,50).map(x=>({id:x.id,n:x.n.trim().slice(0,80)}));
 const readItems=()=>{try{items=tidyItems(JSON.parse(localStorage.items||'[]'))}catch{}},saveItems=()=>{try{localStorage.items=JSON.stringify(items)}catch{}render()},hasItem=n=>items.some(x=>x.n.toLowerCase()===n.toLowerCase());
+// Rows are updated in place, so a button never gets replaced under a finger and a number isn't reset while it's being typed.
+function stepRows(ol,list){const old=new Map([...ol.children].map(e=>[e.dataset.k,e])),keys=new Set(list.map(x=>x.k));for(const[k,e]of old)if(!keys.has(k))e.remove();
+ list.forEach((x,i)=>{let e=old.get(x.k);if(!e){e=document.createElement('li');e.dataset.k=x.k;e.innerHTML=`<div class="leg"><div><b><time></time><span></span></b><small></small></div>${x.m==null?'':`<div class="st"><button data-s="${x.k}-">−</button><label class="num"><input id="n-${x.k}" data-n="${x.k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done">min</label><button data-s="${x.k}+">+</button></div>`}</div>${x.m==null?'':'<div class="bar"><i></i></div>'}`;ol.insertBefore(e,ol.children[i]||null)}
+  const q=y=>e.querySelector(y),set=(y,v)=>{if(q(y).textContent!==v)q(y).textContent=v};set('time',x.tm);set('b span',x.n);set('small',x.d);q('small').style.display=x.d?'':'none';if(x.m==null)return;
+  const n=q('input'),[less,more]=e.querySelectorAll('button');if(document.activeElement!==n)n.value=x.m;n.setAttribute('aria-label','Minutes: '+x.n);less.setAttribute('aria-label','Less time: '+x.n);more.setAttribute('aria-label','More time: '+x.n);less.disabled=x.m<=low(x.k);q('.bar i').style.width=x.w+'%'})}
+// A step set to 0 stays put for a moment, so the next row doesn't slide under a fast tap.
+let held='',holding=0;const hold=k=>{held=k;clearTimeout(holding);holding=setTimeout(()=>{held='';render()},900)},low=k=>k==='board'?10:0;
+// Keeps what was tapped at the same place on the screen when text above it changes height.
+const steady=(e,go)=>{const y=e.getBoundingClientRect().top;go();if(e.isConnected){const d=e.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy(0,d)}};
+function setStep(k,to){const f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;const v=Math.max(low(k),Math.min(600,to(Math.round(s.v))));if(!v)hold(k);else if(held)hold(held);
+ if(s.fld)put({[s.fld]:String(v)});else put({adj:{...f.adj,[k]:v-s.base}})}
 function render(){
  const foc=document.activeElement?.dataset?.s;
  const f=t(),lv=info(f);
@@ -257,11 +270,11 @@ function render(){
  hereView(f,lv);driveView(f);
  const pw={LGA:'https://www.laguardiaairport.com/',JFK:'https://www.jfkairport.com/',EWR:'https://www.newarkairport.com/',MYR:'https://www.flymyrtlebeach.com/flight-information/tsa-security/'}[f.apt];$('paw').hidden=!pw;$('paw').style.display=pw?'':'none';if(pw)$('paw').href=pw;
  $('todo').innerHTML=trips[cur]?CK(f).map(([k,n,own])=>{const l=`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`;return own?`<div class="own">${l}<button type="button" data-x="${k}" aria-label="Remove ${esc(n)}">×</button></div>`:l}).join(''):'';$('cform').hidden=!trips[cur];{const l=trips[cur]?CK(f):[];$('tsum').textContent=l.length?l.filter(([k])=>f.done?.[k]).length+' of '+l.length+' done':''}$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();planeView(f);
- for(const i of['why','later','flag','spread'])$(i).textContent='';$('sa').innerHTML=$('sb').innerHTML=$('zero').innerHTML='';$('secbox').hidden=$('buf').hidden=true;
+ for(const i of['why','later','flag','spread'])$(i).textContent='';const none=()=>{$('sa').innerHTML=$('sb').innerHTML=$('zero').innerHTML='';delete $('zero').dataset.h};$('secbox').hidden=$('buf').hidden=true;
  gates(f);
- if(!trips[cur]){$('big').textContent='--:--';$('count').textContent='Add a flight to start.';food(f);live(lv,f);return}
+ if(!trips[cur]){$('big').textContent='--:--';$('count').textContent='Add a flight to start.';none();food(f);live(lv,f);return}
  $('ttl').textContent=`${f.flight||'Your flight'} from ${f.apt||'?'}`;
- const r=calc(f,lv);if(isNaN(r.D)){$('big').textContent='--:--';$('count').textContent='Enter the date and departure time.';food(f);live(lv,f);return}
+ const r=calc(f,lv);if(isNaN(r.D)){$('big').textContent='--:--';$('count').textContent='Enter the date and departure time.';none();food(f);live(lv,f);return}
  const c=x=>clock(x,f.tz),need=!+f.mins,mn=a=>a.reduce((q,s)=>q+s.v,0)*6e4,arr=r.S.findIndex(s=>s.k==='entry');
  const now=Date.now(),door=r.leave+mn(r.S.slice(0,arr));
  $('big').textContent=c(need?door:r.leave);
@@ -274,11 +287,10 @@ function render(){
  if(r.byCut)fl.push('The check-in cutoff sets this time, not boarding.');$('flag').textContent=fl.join(' ');
   if(!need&&lv.delay>=30){const q=calc(f,lv,lv.delay-15);if(q.leave>r.leave)$('later').textContent=`Delay-adjusted: ${c(q.leave)}, if the ${lv.delay}-minute delay holds. The safe time above assumes it doesn’t.`}
  let at=r.leave;const mx=Math.max(...r.S.map(s=>s.v),1);
- const row=(tm,n,d,st,bar)=>`<li><div class="leg"><div><b><time>${tm}</time>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}</div>${st}</div>${bar}</li>`,off=s=>!Math.round(s.v)&&s.k!=='travel';
- const rows=r.S.map(s=>{const m=Math.round(s.v),h=off(s)?'':row(need&&r.S.indexOf(s)<arr?'':c(at),s.n,s.d+(s.moved?` Was ${Math.round(s.base)} min.`:''),`<div class="st"><button data-s="${s.k}-" aria-label="5 minutes less: ${esc(s.n)}"${m<=(s.k==='board'?10:0)?' disabled':''}>−</button><span>${m} min</span><button data-s="${s.k}+" aria-label="5 minutes more: ${esc(s.n)}">+</button></div>`,`<div class="bar"><i style="width:${s.v/mx*100}%"></i></div>`);at+=s.v*6e4;return h}),cutAt=r.S.findIndex(s=>s.k==='sec')+1;
- $('sa').innerHTML=rows.slice(0,cutAt).join('');$('sb').innerHTML=rows.slice(cutAt).join('')+row(c(r.D),'Scheduled departure','','','');secView(f,r);
- const z=r.S.filter(off);$('zero').innerHTML=z.length?'<small>Not using any time. Tap to add 5 minutes.</small><div class="row">'+z.map(s=>`<button data-s="${s.k}+">+ ${esc(s.n)}</button>`).join('')+'</div>':'';
- if(foc)($('steps').querySelector(`[data-s="${foc}"]:not(:disabled)`)||$('zero').querySelector(`[data-s="${foc.slice(0,-1)}+"]`))?.focus({preventScroll:true});
+ const off=s=>!Math.round(s.v)&&s.k!=='travel'&&s.k!==held&&document.activeElement?.id!=='n-'+s.k,rows=r.S.map((s,i)=>{const x=off(s)?null:{k:s.k,tm:need&&i<arr?'':c(at),n:s.n,d:s.d+(s.moved?` Was ${Math.round(s.base)} min.`:''),m:Math.round(s.v),w:s.v/mx*100};at+=s.v*6e4;return x}),cutAt=r.S.findIndex(s=>s.k==='sec')+1;
+ stepRows($('sa'),rows.slice(0,cutAt).filter(Boolean));stepRows($('sb'),[...rows.slice(cutAt).filter(Boolean),{k:'end',tm:c(r.D),n:'Scheduled departure',d:''}]);secView(f,r);
+ const z=r.S.filter(off),zh=z.length?'<small>Not using any time. Tap to add 5 minutes.</small><div class="row">'+z.map(s=>`<button data-s="${s.k}+">+ ${esc(s.n)}</button>`).join('')+'</div>':'';if($('zero').dataset.h!==zh){$('zero').innerHTML=zh;$('zero').dataset.h=zh}
+ if(foc&&(document.activeElement?.dataset?.s!==foc||document.activeElement.disabled))($('steps').querySelector(`[data-s="${foc}"]:not(:disabled)`)||$('zero').querySelector(`[data-s="${foc.slice(0,-1)}+"]`))?.focus({preventScroll:true});
  $('spread').textContent=r.byCut?'Your leave time is earlier than these steps need, because the check-in cutoff comes first.':'';
  food(f);live(lv,f)}
 const fillrow=f=>{const h=!!f.filled&&!$('fd').open;$('fillrow').hidden=h;$('fillrow').style.display=h?'none':''};
@@ -287,7 +299,7 @@ const fold=()=>{$('fd').open=!!trips[cur]&&!t().filled&&!t().dep;optOpen(null);s
 function optOpen(k){for(const b of $('opts').querySelectorAll('button')){const on=b.dataset.o===k;b.setAttribute('aria-expanded',on);$('o-'+b.dataset.o).hidden=!on}if(k)$(k).focus()}
 // The airport's posted wait replaces the estimate inside the Security step. The two are never added together.
 function secView(f,r){const s=r.S.find(x=>x.k==='sec'),lane=r.useT?'Touchless ID':f.pre?'PreCheck':'standard',on=f.wait!==''&&f.wait!=null&&+f.wait>=0,dog=f.dog?5:0,d=Math.round(s.v-s.base);
- $('secbox').hidden=false;$('secs').textContent=`Using ${on?'the airport’s posted wait':'the typical estimate'} for the ${lane} lane: ${Math.round(s.base-dog)} min${dog?', plus 5 for the dog':''}${d?`, ${d>0?'plus':'minus'} ${Math.abs(d)} from your − + change`:''}.`;
+ $('secbox').hidden=false;$('secs').textContent=`Using ${on?'the airport’s posted wait':'the typical estimate'} for the ${lane} lane: ${Math.round(s.base-dog)} min${dog?', plus 5 for the dog':''}${d?`, ${d>0?'plus':'minus'} ${Math.abs(d)} from your own change`:''}.`;
  $('secb').classList.toggle('set',on);$('secb').textContent=on?'Edit posted wait':'Airport’s posted wait';$('waitl').textContent=`Airport’s posted wait for the ${lane} lane, minutes. Replaces the estimate.`;$('nowait').hidden=!on;$('nowait').style.display=on?'':'none'}
 const secOpen=on=>{$('o-wait').hidden=!on;$('secb').setAttribute('aria-expanded',on);if(on)$('wait').focus()};
 function wxAt(code,sec){const a=feed?.weather?.[code];if(!a)return'';const hit=a.filter(x=>x.from<=sec&&x.to>sec);if(!hit.length)return'';
@@ -318,8 +330,18 @@ function put(ch,id=cur){if(!trips[id])return;trips[id]={...DEF,...trips[id],...c
 function edit(e){if(!trips[cur]||['code','url'].includes(e?.target.id))return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;const was=t();
  if(ttOk(was)&&f.mins===was.mins&&(f.from!==was.from||f.here!==!!was.here||f.apt!==was.apt||(f.mode==='transit')!==(was.mode==='transit'))){f.mins='';f.tt=null}
  if(f.intl!==!!trips[cur].intl)f.board=f.intl?'50':'35';if(['flight','date','apt'].some(k=>f[k]!==t()[k])){if(trips[cur].filled)f.term=f.gate=f.aterm=f.agate='';if(trips[cur].filled)$('fd').open=true;f.filled=0;f.reg=null;f.regown=false}put(f)}
-$('steps').onclick=$('zero').onclick=e=>{const b=e.target.closest('button');if(!b?.dataset.s||!trips[cur])return;const k=b.dataset.s.slice(0,-1),d=b.dataset.s.endsWith('+')?5:-5,f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;
- if(s.fld)put({[s.fld]:String(Math.max(k==='board'?10:0,Math.round(s.v)+d))});else put({adj:{...f.adj,[k]:Math.max(0,s.v+d)-s.base}})};
+// − and + go to the next multiple of 5. A fast repeat tap on the same spot counts for the same step, even if the list has moved.
+let tap={t:0};
+$('steps').onclick=$('zero').onclick=e=>{if(!trips[cur]||e.target.closest('.num,#secbox'))return;const again=e.detail>0&&Date.now()-tap.t<700&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<24,s=again?tap.s:e.target.closest('button')?.dataset.s;if(!s)return;
+ tap={s,x:e.clientX,y:e.clientY,t:Date.now()};const a=document.activeElement;if(a?.dataset?.n)a.blur();
+ const k=s.slice(0,-1),up=s.endsWith('+');steady(e.currentTarget.id==='zero'?$('zero'):e.target.closest('li')||e.currentTarget,()=>setStep(k,v=>up?(Math.floor(v/5)+1)*5:(Math.ceil(v/5)-1)*5))};
+// Typed minutes are saved on leaving the field. An empty field goes back to the old number.
+$('steps').addEventListener('focusin',e=>{const n=e.target;if(!n.dataset.n)return;n.dataset.was=n.value;n.dataset.fresh=1;setTimeout(()=>{if(document.activeElement===n)n.select()})});
+$('steps').addEventListener('click',e=>{const n=e.target;if(n.dataset.n&&n.dataset.fresh){delete n.dataset.fresh;n.select()}});
+$('steps').addEventListener('input',e=>{const n=e.target;if(n.dataset.n){const v=n.value.replace(/\D/g,'');if(v!==n.value)n.value=v;delete n.dataset.fresh}});
+$('steps').addEventListener('keydown',e=>{const n=e.target;if(!n.dataset.n)return;if(e.key==='Escape')n.value=n.dataset.was;if(e.key==='Enter'||e.key==='Escape')n.blur()});
+$('steps').addEventListener('focusout',e=>{const n=e.target;if(!n.dataset.n||!n.isConnected||!trips[cur])return;const v=n.value;if(v===''||+v===+n.dataset.was){n.value=n.dataset.was;if(!+n.value)hold(n.dataset.n);return}
+ steady(n.closest('li'),()=>setStep(n.dataset.n,()=>+v));const s=calc(t(),info(t())).S.find(x=>x.k===n.dataset.n);if(s)n.value=Math.round(s.v)});
 $('cform').onsubmit=e=>{e.preventDefault();const n=$('citem').value.trim(),m=$('cmsg');if(!n)return;if(hasItem(n)){m.textContent='That item is already on your list.';return}if(items.length>=50){m.textContent='Your list is full. Remove an item first.';return}
  items.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n});$('citem').value='';m.textContent='Added to every trip.';saveItems()};
 $('citem').oninput=()=>{$('cmsg').textContent=''};
