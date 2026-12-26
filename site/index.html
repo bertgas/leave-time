@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flight leave time</title>
+<meta name="description" content="Work back from your flight to see when to leave.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#ffc81e">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f3f3f0);--mute:light-dark(#5a5a5a,#aaa);--line:light-dark(#d9d9d9,#383838);--soft:light-dark(#f4f4f2,#1e1e1e);--y:#ffc81e;--red:light-dark(#c4001f,#ff7384)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding:18px max(4vw,16px,env(safe-area-inset-right)) 18px max(4vw,16px,env(safe-area-inset-left))}.top{padding-top:max(18px,env(safe-area-inset-top))}.in{max-width:1100px;margin:auto}
+.top{background:var(--y);color:#111}
+h1{font-size:18px;margin:0;font-weight:700}h2{font-size:21px;line-height:1.15;margin:0 0 8px}h3{margin:20px 0 4px;font-size:16px}
+p{margin:3px 0;line-height:1.4;max-width:68ch}
+#big{font-size:clamp(64px,13vw,128px);font-weight:800;font-stretch:112%;line-height:.95;letter-spacing:-.03em;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+#count{font-size:22px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.w{grid-column:1/-1}
+label{font-size:14px;font-weight:600;display:block}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
+input:not([type=checkbox]),select{width:100%;margin-top:2px;padding:6px 10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink)}
+.top select{width:auto;max-width:100%;margin:0;background:#fff;color:#111;border-color:#111}
+button,.btn{border:2px solid currentColor;background:transparent;color:inherit;padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;border-radius:6px;min-height:44px}
+button.main{background:#111;color:#fff;border-color:#111}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #2467d8;outline-offset:2px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500;font-size:16px;line-height:1.25}.ck input{width:22px;height:22px;min-height:0;accent-color:#111;flex:none}
+:root[data-theme=dark] .ck input{accent-color:var(--y)}
+ol{list-style:none;margin:0;padding:0}
+ol li{padding:4px 0 6px;border-top:1px solid var(--line)}
+ol time{font-weight:800;font-variant-numeric:tabular-nums}small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+.bar{height:4px;background:var(--line);margin-top:4px}.bar i{display:block;height:100%;background:var(--y)}
+.st{display:flex;align-items:center;flex:none}.st button{width:44px;padding:0;justify-content:center;border-radius:50%;font-size:20px;border-width:1px}.st span{width:58px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.leg{display:flex;align-items:center;gap:10px}.leg>div:first-child{flex:1}.leg b{display:block;line-height:1.25}.leg time{margin-right:6px}#zero{margin:6px 0 10px}#zero button{font-weight:600;font-size:14px;padding:4px 12px;border-width:1px;border-radius:22px}#zero .row{gap:6px;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}.card{border:2px solid var(--line);border-radius:8px;padding:12px;background:var(--bg)}.card.on{border-color:var(--ink)}.card strong{font-size:20px;display:block}.card .lv{font-size:18px;font-weight:800}
+.soft{background:var(--soft)}.warn{color:var(--red);font-weight:700}.top .warn{color:#8f0018}
+dl{margin:0}dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:5px 0;border-top:1px solid var(--line)}dt{font-weight:700}dd{margin:0}
+.food{columns:2;column-gap:36px}.food div{break-inside:avoid;padding:4px 0;border-top:1px solid var(--line)}
+a{color:inherit}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}.food{columns:1}}
+</style></head><body>
+<header class="band top"><div class="in">
+<div class="row sp"><h1 id="ttl">When to leave for your flight</h1><div class="row"><select id="pick" aria-label="Trip"></select><button id="add">Add flight</button></div></div>
+<div id="big">--:--</div><div id="count">Add a flight to start.</div><p id="why"></p><p id="later"></p><p id="flag" class="warn"></p>
+</div></header>
+<main>
+<section class="band"><div class="in two">
+<div><h2>Where the time goes</h2><ol id="steps"></ol><div id="zero"></div><p><small id="spread"></small></p><button id="reset">Reset steps to defaults</button></div>
+<div><h2>Your trip</h2><div class="f" id="form">
+<label>Flight number<input id="flight" autocomplete="off" placeholder="UA 123"></label>
+<label>Departure airport<input id="apt" maxlength="3" placeholder="LGA"></label>
+<label>Arrival airport<input id="dest" maxlength="3" placeholder="Optional"></label>
+<label>Date<input id="date" type="date"></label>
+<label>Scheduled departure<input id="dep" type="time"></label>
+<label>Terminal<input id="term" placeholder="B"></label>
+<label>Airport time zone<select id="tz"><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option><option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona</option><option value="America/Los_Angeles">Pacific</option><option value="America/Anchorage">Alaska</option><option value="Pacific/Honolulu">Hawaii</option><option value="Europe/London">London</option><option value="Europe/Paris">Central Europe</option><option value="Asia/Tokyo">Tokyo</option></select></label>
+<label class="w">Leaving from<input id="from" placeholder="Address or neighborhood" autocomplete="street-address"></label>
+<label>Getting there<select id="mode"><option value="uber">Uber</option><option value="drop">Dropped off</option><option value="transit">Transit</option></select></label>
+<label>Travel minutes<input id="mins" type="number" min="1" max="400" inputmode="numeric"></label>
+<div class="w"><a class="btn" id="maps" target="_blank" rel="noopener">Check live travel time in Google Maps</a><small>Then type the minutes above. Set Maps to your leave time for the best number.</small></div>
+<label>How sure<select id="conf"><option value=".51">80%</option><option value="1">95%</option><option value="1.41">99%</option></select></label>
+<label>Posted security wait, min<input id="wait" type="number" min="0" max="240" inputmode="numeric" placeholder="Optional"></label>
+<label>Posted flight delay, min<input id="late" type="number" min="0" max="1440" inputmode="numeric" placeholder="Optional"></label>
+<div class="w row"><a class="btn" id="track" target="_blank" rel="noopener">Check flight status</a><a class="btn" id="paw" target="_blank" rel="noopener">See airport’s posted waits</a></div>
+<div class="w two" style="gap:0 12px">
+<label class="ck"><input type="checkbox" id="pre">PreCheck</label><label class="ck"><input type="checkbox" id="touch">Touchless ID</label>
+<label class="ck"><input type="checkbox" id="bags">Checking bags</label><label class="ck"><input type="checkbox" id="dog">Dog, in-person check-in</label>
+<label class="ck"><input type="checkbox" id="intl">International</label></div>
+<div class="w row"><button id="share">Copy trip link</button></div><div class="w" id="shareout" role="status"></div>
+</div><h2 style="margin-top:18px">Before you walk out</h2><div id="todo"></div></div></div></section>
+<section class="band soft"><div class="in"><div class="row sp"><h2>Airport checks</h2><button id="go">Refresh</button></div>
+<p id="lmsg" role="status"></p><dl id="live"></dl></div></section>
+<section class="band"><div class="in"><h2 id="fh">Food and coffee</h2><div class="row"><button id="coffee" aria-pressed="false">Coffee only</button><a class="btn" id="ff" target="_blank" rel="noopener">Search for more</a></div><p id="fnote"></p><div class="food" id="foods"></div></div></section>
+<section class="band"><div class="in"><div class="row sp"><h2>Your flights</h2><button id="add2">Add a flight</button></div><div class="cards" id="cards"></div></div></section>
+<section class="band soft"><div class="in"><h2>What is live and what is an estimate</h2>
+<p><b>Updates by itself:</b> FAA airport delays and airport forecasts, about every 15 minutes. Updates can run late, so check the time shown.</p>
+<p><b>You enter:</b> travel minutes, posted flight delays and posted security waits. No free feed for these works here.</p>
+<p><b>Your trips:</b> saved only in this browser. To use one on another phone, copy its trip link. The link contains your trip details, including the starting address.</p>
+<p><b>Estimates:</b> security, counter, walking, pet relief and boarding-start times, plus the safety cushion. These are planning assumptions, not measured odds, so the "how sure" setting is a guide. LaGuardia and JFK show security waits on their own sites, but the page can’t read them, so type in the posted number. It replaces the typical wait and keeps the safety margin.</p>
+<p><b>Check-in cutoffs:</b> United, Delta, American, Southwest, JetBlue and Alaska rules are built in from published guidance. Other airlines use 45 minutes domestic and 60 international. Confirm with your airline.</p>
+</div></section></main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=['flight','apt','date','dep','term','tz','from','mode','mins','conf','wait','dest','late'],C=['pre','touch','bags','dog','intl'];
+const DEF={flight:'',apt:'LGA',date:'',dep:'',term:'',tz:'America/New_York',from:'',mode:'uber',mins:'',cush:'20',food:'0',board:'35',conf:'1',wait:'',dest:'',late:'',adj:{},done:{},pre:true,touch:false,bags:false,dog:false,intl:false};
+const ALL='DL UA AA AS WN',TOUCH={LGA:'DL UA AA WN',JFK:'DL AA AS',EWR:'DL UA AA',HPN:'DL UA AA',PHX:ALL,ANC:'DL UA AA AS',LAX:ALL,SFO:ALL,SAN:ALL,SMF:ALL,SNA:ALL,SJC:ALL,OAK:'WN',DEN:ALL,BDL:'DL UA AA WN',MCO:ALL,TPA:ALL,MIA:'DL UA AA AS',FLL:'UA AA AS WN',JAX:'DL UA AA WN',ATL:ALL,HNL:ALL,BOI:ALL,ORD:ALL,MDW:'DL WN',IND:ALL,CVG:ALL,MSY:ALL,BWI:ALL,BOS:ALL,DTW:ALL,MSP:'DL UA AA AS',STL:ALL,MCI:ALL,LAS:ALL,ABQ:ALL,BUF:ALL,CLT:'DL UA AA WN',RDU:'DL UA AA',CLE:ALL,CMH:ALL,PDX:ALL,PHL:ALL,PIT:ALL,PVD:'DL UA AA WN',CHS:ALL,BNA:ALL,DFW:'DL UA AA',IAH:'DL UA AA AS',AUS:ALL,SAT:ALL,SLC:'DL AA AS WN',IAD:ALL,DCA:ALL,SEA:ALL,MKE:ALL};
+const F=(s)=>s.trim().split('\n').map(l=>{const[n,k,w,h]=l.split('|');return{n,k,w,h}});
+const FOOD={
+'LGA B':{src:'LaGuardia directory via Terminal Compass, checked Dec 24, 2026',l:F(`Starbucks|coffee|Food Hall|24 hours
+Dunkin'|coffee|Food Hall|4 AM–10 PM
+Irving Farm Coffee Roasters|coffee|Gate 47|4 AM–9 PM
+Beecher's / Sweetleaf Coffee|coffee|Gate 30|4 AM–8 PM
+Zaro's Family Bakery|bakery|Food Hall|24 hours
+Junior's Restaurant|sit-down|Food Hall|4:30 AM–10 PM
+Talde Noodle Bar|sit-down|Food Hall|6 AM–9 PM
+Dos Toros|quick|Food Hall|4:30 AM–10 PM
+Hill Country Barbecue|quick|Food Hall|4:30 AM–10 PM
+Tony and Benny's Pizza|quick|Food Hall|4:30 AM–10 PM
+Wendy's|quick|Food Hall|4:30 AM–10 PM
+Green Leaf's|salads|Food Hall|4:30 AM–10 PM
+NY Creperie|quick|Food Hall|4 AM–10 PM
+Spirit + Bell|bar|Food Hall|6 AM–10 PM
+Mulberry Street|bar|Food Hall|5:30 AM–10 PM
+Hunt and Fish Grill|sit-down|Gate 22|5:30 AM–10 PM
+Mi Casa Cantina|sit-down|Gate 22|6:30 AM–10 PM
+Melt Shop|quick|Gate 23|4:30 AM–10 PM
+Bar Veloce|bar|Gate 24|5:30 AM–10 PM
+Shake Shack|quick|Gate 41|24 hours
+La Chula|bar, tacos|Gate 42|4:30 AM–10 PM
+Il Viaggio|sit-down|Gate 47|5 AM–10 PM
+Bar 212|bar|Gate 49|5 AM–10 PM
+Brooklyn Diner|sit-down|Bridge to gates 40–59|5:30 AM–9 PM`)},
+'LGA C':{src:'LaGuardia directory via Terminal Compass, checked Dec 24, 2026',l:F(`Starbucks|coffee|Food Hall, Gate 61|5 AM–11 PM
+Starbucks|coffee|Gates 70, 71, 81 and concourse to 90s|5 AM–9 PM
+Birch Coffee / H&H Bagels|coffee|Gate 92|5 AM–10 PM
+Magnolia Bakery|bakery|Food Hall, Gate 61|5 AM–10 PM
+Artichoke Pizza|quick|Food Hall, Gate 61|5 AM–10 PM
+Jersey Mike's|quick|Food Hall, Gate 61|5 AM–10 PM
+King David Tacos|quick|Food Hall, Gate 61|5 AM–10 PM
+Taim Mediterranean|quick|Food Hall, Gate 61|5 AM–10 PM
+Trinity Burgers|quick|Food Hall, Gate 61|5 AM–10 PM
+Cotto Trattoria|sit-down|Gate 64|5 AM–10 PM
+Bubby's|sit-down|Gate 70|5 AM–10 PM
+Sunday Supper Trattoria|sit-down|Gate 70|5 AM–10 PM
+Potbelly|quick|Gate 70|5 AM–10 PM
+Wendy's|quick|Gate 70|5 AM–10 PM
+Eggy Weggy / Essex Burger|quick|Gate 74|5 AM–10 PM
+Poppy's Bagels / Chuko Ramen|quick|Gate 76|5 AM–10 PM
+Calista Taverna|sit-down|Gate 80|5 AM–10 PM
+Prime Steakhouse|sit-down|Gate 80|5 AM–10 PM
+Chopt|salads|Gate 80|5 AM–10 PM
+Dos Toros|quick|Gate 80|5 AM–10 PM
+Soleil Brasserie|sit-down|Upper level, gates 80–89|5 AM–10 PM
+The Line Sports Grill|bar|Gate 86|5 AM–10 PM
+Flatiron Tavern|sit-down|Gate 92|5 AM–10 PM
+Juice Press|juice|Gate 92|5 AM–10 PM`)},
+'JFK 1':{src:'TerminalFox, updated Oct 8, 2026; partial',l:F(`Dunkin'|coffee|Food Court and Gate 6|
+Euro Cafe|coffee|Before security, Level 1|8 AM–12 AM
+The Local @ JFK|sit-down|Gate 5|10 AM–12 AM
+Eat & Go Istanbul|quick|Gate 5|8 AM–12 AM
+Soy & Sake|quick|Gate 6|10 AM–12 AM
+Flying Tacos|quick|Food Court|`)},
+'JFK 4':{src:'TerminalFox, updated Oct 8, 2026; partial. Coffee is thin in this list, so use the search',l:F(`Brooklyn Tea & Market|tea, coffee|Gate B28|
+Eataly|sit-down|Gate B32|5 AM–11 PM
+Five Borough Food Hall|quick|West Retail Hall|5 AM–10 PM
+Boulton & Watt|sit-down|Gates A3/A5|24 hours
+Dromos|quick|Level 3|5 AM–10 PM
+Bessou|quick|Retail Hall|9 AM–9 PM
+CHOPT|salads|Retail Hall|
+Shake Shack|quick|Gate B22|
+Bento Sushi|quick|Gate B25|7 AM–9 PM
+Buffalo Wild Wings|sit-down|Gate B26|8 AM–12 AM
+Brooklyn Deli|quick|Gate B34|
+Beacon Bar & Kitchen|bar|Gate A11|`)},
+'JFK 5':{src:'TerminalFox, updated Oct 8, 2026; partial, terminal under renovation',l:F(`Dunkin'|coffee|Marketplace and check-in|
+Aunt Butchie's Bakery Cafe|coffee|Gate 512|
+Jacob's Pickles|sit-down|Gate 508|4 AM–11 PM
+Eataly Restaurant|sit-down|Gate 509|4:30 AM–11 PM
+Eataly Market|quick|Gate 519|4:30 AM–11 PM
+Bryant Park Market|quick|Gate 521|4 AM–12 AM
+Nom Wah|quick|Gate 525|5 AM–11 PM
+The Halal Guys|quick|Gate 525|5 AM–11 PM`)},
+'JFK 7':{src:'TerminalFox, updated Oct 8, 2026; partial',l:F(`Dunkin'|coffee|Gate 9|
+Le Grand Comptoir|sit-down|Gate 6|12 PM–1 AM
+Apartment 7B Deli|quick|Food Court|4 AM–6 PM
+Bento Sushi|quick|Food Court|8 AM–12 AM`)},
+'JFK 8':{src:'TerminalFox, updated Oct 8, 2026; partial',l:F(`BKLYN Blend|coffee|Gate 12|4:30 AM–10 PM
+Bagel Boss|coffee, bagels|Food Hall|4 AM–10 PM
+Pret a Manger|coffee|Before security, Level 3|
+Peach Palace by Momofuku|quick|Great Hall|5:30 AM–10 PM
+The Blinded Tiger|bar|Great Hall|9 AM–10 PM
+Neir's Tavern|sit-down|Gate 32|4 AM–12 AM
+Alidoro|quick|Gate 41|`)},
+'MYR':{src:'Myrtle Beach airport website, Dec 26, 2026. It gives no hours, and its pages disagree on some shops',l:F(`Starbucks|coffee|Upper level, between Concourses A and B|
+Chick-fil-A|quick|Concourse A|
+Steak 'n Shake|quick|Concourse A|
+Subway|quick|Concourse A|
+Nacho Hippo Cantina|Mexican|Concourse A|
+Salt & Tide|beer and wine bar|Concourse A|
+Pavilion Bar & Grill|sit-down|Concourse B|
+Pizza Hyena|pizza|Location not listed|
+Aviator's|snacks|Location not listed|`)}};
+let feed=null,trips={},cur=null,onlyC=false;
+try{cur=localStorage.trip}catch{}
+const t=()=>({...DEF,...(trips[cur]||{})}),air=f=>(f.flight.toUpperCase().match(/^\s*([A-Z][A-Z0-9]|[0-9][A-Z])/)||[])[1]||'';
+const epoch=(d,h,tz)=>{const u=Date.parse(d+'T'+h+':00Z');if(isNaN(u))return NaN;const off=x=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(x).map(q=>[q.type,q.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-x};let r=u-off(u);return u-off(r)};
+const clock=(ms,tz)=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz});
+function cutoff(f){const a=air(f),b=f.bags||f.dog;if(f.intl)return 60;if(a==='DL')return f.apt==='JFK'?(b?60:45):(b?45:30);if(a==='AS')return 50;if(a==='WN')return b?45:10;return 45}
+function calc(f,lv,delay=0){
+ const tl=TOUCH[f.apt]?.split(' ').includes(air(f)),useT=f.pre&&f.touch&&tl,desk=f.bags||f.dog,adj=f.adj||{};
+ let sec=useT?[5,15]:f.pre?[10,25]:[25,45];const w=f.pre?lv?.waitPre:lv?.waitStd;if(w>sec[0]&&w<240)sec=[+w,w*1.6];
+ const posted=f.wait!==''&&f.wait!=null&&+f.wait>=0;if(posted)sec=[+f.wait,Math.max(f.wait*1.6,sec[1])];
+ const tr=Math.max(0,+f.mins||0),S=[];
+ // k: key, n: name, v: minutes, x: extra minutes on a bad day, d: note. fld: trip field the stepper writes, else it goes in adj.
+ const put=(k,n,v,x,d,fld)=>{const v2=fld?v:Math.max(0,v+(+adj[k]||0));S.push({k,n,v:v2,x,d,fld,base:v,moved:!fld&&v2!==v})};
+ if(f.mode==='uber')put('ride','Uber pickup',5,10,'Request it this early. Reserve ahead outside a city.');
+ if(f.mode==='transit')put('ride','Transit wait',5,10,'Allowance for a missed train or bus.');
+ put('travel','Get to the airport',tr,tr*(f.mode==='transit'?.2:.3),'Not live traffic. Check Maps first.','mins');
+ put('wx','Weather buffer',0,0,lv?.weather||'No forecast for that time yet.');
+ put('road','Road disruption buffer',0,0,'Road closures and crashes aren’t checked here. Add time if Maps shows trouble.');
+ put('entry','Terminal entry',5,5,'Curb to the counter or security.');
+ if(desk)put('desk','Check-in and bag drop',f.bags&&f.dog?25:20,20,[f.bags&&'Checked bags',f.dog&&'dog check-in at the counter'].filter(Boolean).join(' and ')+'.');
+ if(f.intl)put('docs','Document checks',10,10,'Passport and entry rules.');
+ put('sec','Security',sec[0]+(f.dog?5:0),sec[1]-sec[0],(posted?'Posted wait you entered':useT?'Touchless ID, typical':f.pre?'PreCheck, typical':'Standard line, typical')+(f.dog?', plus 5 min for the dog.':'.'));
+ if(f.dog)put('pet','Pet relief stop',10,0,f.apt==='MYR'?'By the Concourse B entrance, or outside door 6.':'Before you head to the gate.');
+ put('walk','Walk to the gate',5,5,'');
+ put('food','Food or coffee',+f.food||0,0,'Coffee is about 15 min, a sit-down meal about 60.','food');
+ put('group','Group time',0,0,'Extra time for moving together.');
+ const sp=a=>Math.ceil(Math.sqrt(a.reduce((q,s)=>q+s.x**2,0))*+f.conf/5)*5,sum=a=>a.reduce((q,s)=>q+s.v,0);
+ const di=S.findIndex(s=>s.k==='desk')+1,P=S.slice(0,di),pSp=sp(P);
+ put('pad','Safety cushion',sp(S),0,'For a slow drive, counter or line.');
+ put('extra','Your extra buffer',0,0,'');
+ put('cush','At the gate before boarding',+f.cush,0,'','cush');
+ put('board','Boarding to departure',+f.board,0,'Assumed. Check your boarding pass.','board');
+ const D=epoch(f.date,f.dep,f.tz),M=6e4,E=D+delay*M,board=E-f.board*M,gate=board-f.cush*M,cut=D-cutoff(f)*M;
+ const A=E-sum(S)*M,B=desk?cut-(sum(P)+pSp)*M:Infinity,leave=Math.floor(Math.min(A,B)/(5*M))*5*M;
+ return{S,D,gate,cut,leave,board,desk,tl,useT,byCut:B<A}}
+const CK=f=>[['id','Government ID for each adult'],f.intl&&['pass','Passports, and any visa or entry forms'],f.dog?['desk','Check in at the airport counter for the dog']:['pass2','Check in online and save the boarding pass'],['phone','Phone charged, airline app signed in for gate changes'],f.bags&&['bags','Checked bags within the weight limit, valuables and meds in carry-on'],f.dog&&['pet','Pet carrier, any paperwork the airline asks for, relief stop planned'],['liq','Liquids 3.4 oz or less in carry-on, empty water bottle to refill']].filter(Boolean);
+function render(){
+ const foc=document.activeElement?.dataset?.s;
+ const f=t(),lv=info(f);
+ $('pick').innerHTML=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||'')).map(i=>`<option value="${esc(i)}"${i===cur?' selected':''}>${esc((trips[i].flight||'New flight')+' '+(trips[i].date||'').slice(5))}</option>`).join('');
+ for(const i of T)if(document.activeElement!==$(i))$(i).value=f[i];for(const i of C)$(i).checked=!!f[i];
+ for(const e of $('form').querySelectorAll('input,select'))e.disabled=!trips[cur];
+ $('track').href='https://www.google.com/search?q='+encodeURIComponent((f.flight||'')+' flight status');$('share').disabled=!trips[cur];
+ $('maps').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent((f.apt||'')+' airport'+(f.term?' terminal '+f.term:''))+(f.from?'&origin='+encodeURIComponent(f.from):'')+'&travelmode='+(f.mode==='transit'?'transit':'driving');
+ const pw={LGA:'https://www.laguardiaairport.com/',JFK:'https://www.jfkairport.com/',EWR:'https://www.newarkairport.com/',MYR:'https://www.flymyrtlebeach.com/flight-information/tsa-security/'}[f.apt];$('paw').hidden=!pw;$('paw').style.display=pw?'':'none';if(pw)$('paw').href=pw;
+ $('todo').innerHTML=trips[cur]?CK(f).map(([k,n])=>`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`).join(''):'';$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();
+ for(const i of['why','later','flag','spread'])$(i).textContent='';$('steps').innerHTML=$('zero').innerHTML='';
+ if(!trips[cur]){$('big').textContent='--:--';$('count').textContent='Add a flight to start.';food(f);live(lv,f);return}
+ $('ttl').textContent=`${f.flight||'Your flight'} from ${f.apt||'?'}`;
+ const r=calc(f,lv);if(isNaN(r.D)){$('big').textContent='--:--';$('count').textContent='Enter the date and departure time.';food(f);live(lv,f);return}
+ const c=x=>clock(x,f.tz),need=!+f.mins,mn=a=>a.reduce((q,s)=>q+s.v,0)*6e4,arr=r.S.findIndex(s=>s.k==='entry');
+ const now=Date.now(),door=r.leave+mn(r.S.slice(0,arr));
+ $('big').textContent=c(need?door:r.leave);
+ const m=Math.round(((need?door:r.leave)-now)/6e4),abs=Math.abs(m),hm=(abs>=1440?Math.floor(abs/1440)+' d ':'')+(abs>=60?Math.floor(abs%1440/60)+' h ':'')+abs%60+' min';
+ $('count').textContent=need?'Be at the terminal by this time. Add travel minutes to get your leave time.':m>0?`${f.mode==='uber'?'Request your Uber':'Leave'} in ${hm}`:now<r.D?`Go now. Target was ${hm} ago.`:'This flight’s scheduled departure has passed.';
+ $('why').textContent=`Departs ${c(r.D)}. Boarding about ${c(r.board)}, at the gate by ${c(r.gate)}.`+(r.desk?` Airline check-in cutoff ${c(r.cut)}.`:'');
+ const fl=[]; if(f.touch&&!r.tl)fl.push(`Touchless ID isn’t listed for ${air(f)||'this airline'} at ${f.apt}. Using ${f.pre?'PreCheck':'standard'} time.`);if(f.touch&&!f.pre)fl.push('Touchless ID needs PreCheck.');
+ if(r.byCut)fl.push('The check-in cutoff sets this time, not boarding.');$('flag').textContent=fl.join(' ');
+  if(!need&&lv.delay>=30){const q=calc(f,lv,lv.delay-15);if(q.leave>r.leave)$('later').textContent=`Delay-adjusted: ${c(q.leave)}, if the ${lv.delay}-minute delay holds. The safe time above assumes it doesn’t.`}
+ let at=r.leave;const mx=Math.max(...r.S.map(s=>s.v),1);
+ const row=(tm,n,d,st,bar)=>`<li><div class="leg"><div><b><time>${tm}</time>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}</div>${st}</div>${bar}</li>`,off=s=>!Math.round(s.v)&&s.k!=='travel';
+ $('steps').innerHTML=r.S.map(s=>{const m=Math.round(s.v),h=off(s)?'':row(need&&r.S.indexOf(s)<arr?'':c(at),s.n,s.d+(s.moved?` Was ${Math.round(s.base)} min.`:''),`<div class="st"><button data-s="${s.k}-" aria-label="5 minutes less: ${esc(s.n)}"${m<=(s.k==='board'?10:0)?' disabled':''}>−</button><span>${m} min</span><button data-s="${s.k}+" aria-label="5 minutes more: ${esc(s.n)}">+</button></div>`,`<div class="bar"><i style="width:${s.v/mx*100}%"></i></div>`);at+=s.v*6e4;return h}).join('')+row(c(r.D),'Scheduled departure','','','');
+ const z=r.S.filter(off);$('zero').innerHTML=z.length?'<small>Not using any time. Tap to add 5 minutes.</small><div class="row">'+z.map(s=>`<button data-s="${s.k}+">+ ${esc(s.n)}</button>`).join('')+'</div>':'';
+ if(foc)($('steps').querySelector(`[data-s="${foc}"]:not(:disabled)`)||$('zero').querySelector(`[data-s="${foc.slice(0,-1)}+"]`))?.focus({preventScroll:true});
+ $('spread').textContent=r.byCut?'Your leave time is earlier than these steps need, because the check-in cutoff comes first.':'';
+ food(f);live(lv,f)}
+function wxAt(code,sec){const a=feed?.weather?.[code];if(!a)return'';const hit=a.filter(x=>x.from<=sec&&x.to>sec);if(!hit.length)return'';
+ const W={TS:'thunderstorms',FZ:'freezing precipitation',SN:'snow',PL:'sleet',FG:'fog',RA:'rain',DZ:'drizzle',BR:'mist',HZ:'haze'};
+ // Later TEMPO/PROB/BECMG lines sit on top of the base line, so report the worst of all that apply.
+ const o=new Set();let g=0,low=1/0,vis=1/0;for(const x of hit){for(const k in W)if((x.wx||'').includes(k))o.add(W[k]);g=Math.max(g,x.gust||0,x.wind||0);if(x.ceiling!=null)low=Math.min(low,x.ceiling);const v=parseFloat(x.vis);if(!isNaN(v))vis=Math.min(vis,v)}
+ return[[...o].join(', ')||'no rain or snow',g>=20?`wind to ${g} knots`:'',low<1000?`clouds at ${low} ft`:'',vis<3?'low visibility':''].filter(Boolean).join(', ')}
+const faaAt=c=>feed?.faa?(feed.faa.airports[c]||[]).join('; ')||'nothing reported by the FAA':'';
+function info(f){const D=f.date&&f.dep?epoch(f.date,f.dep,f.tz)/1e3:NaN;return{weather:wxAt(f.apt,D),delay:+f.late||0}}
+function live(lv,f){const D=epoch(f.date||'x',f.dep||'x',f.tz)/1e3,m=$('lmsg');if(!feed){m.textContent=feed===false?'Couldn’t load airport data. Check your connection and refresh.':'Loading airport data…';$('live').innerHTML='';return}
+ const age=Math.round((Date.now()/1e3-feed.built)/60);m.textContent=`Updated ${age<1?'just now':age<60?age+' min ago':age<2880?Math.floor(age/60)+' h '+age%60+' min ago':Math.floor(age/1440)+' days ago'}.${age>60?' This is old, so check the FAA page linked below.':''}`;
+ const rows=[f.apt,f.dest].filter(Boolean).flatMap(a=>[[a+' delays',feed.faa?faaAt(a):'FAA data didn’t load'],[a+' forecast',feed.weather?wxAt(a,a===f.apt?D:D+7200)||'not available for that time or airport':'Forecast data didn’t load']]);
+ $('live').innerHTML=rows.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1][0].toUpperCase()+x[1].slice(1))}</dd></div>`).join('')+'<div><dt>Sources</dt><dd><a href="https://nasstatus.faa.gov/" target="_blank" rel="noopener">FAA</a>, <a href="https://aviationweather.gov/" target="_blank" rel="noopener">Aviation Weather Center</a></dd></div>'}
+async function load(){try{const x=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw 0;feed=await x.json()}catch{feed=feed||false}render()}
+const fkey=f=>f.apt+' '+String(f.term||'').toUpperCase().replace(/TERMINAL|\s/g,'');
+function food(f){const k=fkey(f),x=FOOD[k]||FOOD[f.apt];$('fh').textContent=`Food and coffee at ${f.apt||'the airport'}${f.term?', terminal '+f.term:''}`;
+ $('ff').href='https://www.google.com/search?q='+encodeURIComponent('restaurants and coffee '+f.apt+' airport'+(f.term?' terminal '+f.term:''));$('fnote').textContent=(x?x.src+'. Hours can change.':['LGA','JFK'].includes(f.apt)?'Enter your terminal to see its list.':'No saved list for this airport. Use the search.');
+ $('foods').innerHTML=(x?.l||[]).filter(i=>!onlyC||/coffee/i.test(i.k)).map(i=>`<div><b>${esc(i.n)}</b><small>${esc([i.k,i.w,i.h].filter(Boolean).join(' · '))}</small></div>`).join('')}
+function cards(){const day=f=>new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+ $('cards').innerHTML=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||'')).map(i=>{const f={...DEF,...trips[i]},r=calc(f,info(f)),ok=!isNaN(r.D);return `<article class="card${i===cur?' on':''}"><strong>${esc(f.flight||'New flight')}</strong><small>${ok?esc(day(f))+' at '+clock(r.D,f.tz):'Add a date and time'}</small><small>${esc(f.apt)}${f.from?' from '+esc(f.from):''}</small><p class="lv">${!ok?'':+f.mins?'Leave by '+clock(r.leave,f.tz):'Add travel minutes'}</p><div class="row"><button data-e="${esc(i)}">Edit</button><button data-d="${esc(i)}">${sure.id===i?'Tap again to delete':'Delete'}</button></div></article>`}).join('')||'<p>No flights saved yet.</p>'}
+let sure={};const save=()=>{try{localStorage.trips=JSON.stringify(trips)}catch{$('flag').textContent='This browser isn’t saving trips. They’ll be gone when you close the page.'}};
+function put(ch){if(!trips[cur])return;const id=cur;trips[id]={...DEF,...trips[id],...ch};render();save()}
+function edit(){if(!trips[cur])return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;
+ if(f.intl!==!!trips[cur].intl)f.board=f.intl?'50':'35';put(f)}
+$('steps').onclick=$('zero').onclick=e=>{const b=e.target.closest('button');if(!b||!trips[cur])return;const k=b.dataset.s.slice(0,-1),d=b.dataset.s.endsWith('+')?5:-5,f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;
+ if(s.fld)put({[s.fld]:String(Math.max(k==='board'?10:0,Math.round(s.v)+d))});else put({adj:{...f.adj,[k]:Math.max(0,s.v+d)-s.base}})};
+$('todo').onchange=e=>put({done:{...t().done,[e.target.dataset.k]:e.target.checked}});
+$('reset').onclick=()=>{const f=t();put({adj:{},cush:'20',food:'0',board:f.intl?'50':'35'})};
+$('form').addEventListener('input',edit);
+const choose=i=>{cur=i;try{localStorage.trip=i}catch{}render()};
+$('pick').onchange=e=>choose(e.target.value);
+function add(x={}){const l=trips[cur]||{},id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);trips[id]={...DEF,from:l.from||'',mode:l.mode||'uber',pre:l.pre??true,cush:l.cush||'20',...x};choose(id);save()}
+$('add').onclick=$('add2').onclick=()=>{add();$('flight').focus()};
+function drop(id){delete trips[id];if(cur===id)choose(Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||''))[0]||null);else render();save()}
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){choose(b.dataset.e);$('form').scrollIntoView({block:'start'});$('flight').focus({preventScroll:true});return}
+ const id=b.dataset.d;if(sure.id===id){sure={};drop(id);return}sure={id};cards();setTimeout(()=>{if(sure.id===id){sure={};cards()}},4000)};
+$('coffee').onclick=()=>{onlyC=!onlyC;$('coffee').setAttribute('aria-pressed',onlyC);$('coffee').textContent=onlyC?'Show all food':'Coffee only';food(t())};
+$('go').onclick=()=>{$('lmsg').textContent='Refreshing…';load()};
+// A trip link holds the whole trip after the #, which browsers don't send to the server.
+const pack=f=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(f)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unpack=x=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+$('share').onclick=async()=>{const f=t(),u=location.href.split('#')[0]+'#trip='+pack(f),o=$('shareout');try{await navigator.clipboard.writeText(u);o.textContent='Copied. The link includes this trip’s details and starting address, so send it only to people you trust. Later changes won’t carry over.'}catch{o.innerHTML='<label>Copy this link<input id="link" readonly></label>';$('link').value=u;$('link').select()}};
+function fromLink(){const m=location.hash.match(/^#trip=([\w-]+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);try{const x=unpack(m[1]),f={};for(const k of[...T,'cush','food','board'])if(['string','number'].includes(typeof x[k]))f[k]=String(x[k]).slice(0,200);for(const k of C)f[k]=x[k]===true;
+ for(const k of['adj','done']){f[k]={};if(x[k]&&typeof x[k]==='object')for(const[i,v]of Object.entries(x[k]).slice(0,30))if(/^\w+$/.test(i))f[k][i]=k==='adj'?Math.max(-600,Math.min(600,+v||0)):v===true}
+ if(![...$('tz').options].some(o=>o.value===f.tz))f.tz=DEF.tz;const same=Object.keys(trips).find(i=>f.flight&&trips[i].flight===f.flight&&trips[i].date===f.date);add(f);if(same)$('shareout').textContent='Added as a second copy, because this flight was already saved here.'}catch{$('shareout').textContent='That trip link couldn’t be read. Ask for it again.'}}
+try{trips=JSON.parse(localStorage.trips||'{}')||{}}catch{}
+if(!trips[cur]){const day=new Date(Date.now()-864e5).toISOString().slice(0,10),k=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||''));cur=k.find(i=>trips[i].date>=day)||k[0]||null}
+fromLink();addEventListener('hashchange',fromLink);addEventListener('storage',e=>{if(e.key==='trips'){try{trips=JSON.parse(e.newValue||'{}')||{}}catch{}render()}});
+render();load();setInterval(()=>{if(!$('form').contains(document.activeElement))render()},30000);setInterval(load,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
