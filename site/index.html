@@ -39,7 +39,12 @@ ol time{font-weight:800;font-variant-numeric:tabular-nums}small{color:var(--mute
 dl{margin:0}dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:5px 0;border-top:1px solid var(--line)}dt{font-weight:700}dd{margin:0}
 .food{columns:2;column-gap:36px}.food div{break-inside:avoid;padding:4px 0;border-top:1px solid var(--line)}
 a{color:inherit}
-@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}.food{columns:1}}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;padding-right:28px;position:relative;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}details[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
+summary h2{margin:0}summary small{font-size:14px;overflow-wrap:anywhere}details.band{padding-top:6px;padding-bottom:6px;border-top:1px solid var(--line)}details.band[open]{padding-bottom:16px}
+#trip details{border:1px solid var(--mute);border-radius:6px;padding:0 10px}#trip details[open]{padding-bottom:10px}#trip summary{padding:5px 28px 5px 0;gap:0 10px}#trip summary b{font-size:14px;line-height:1.3}#fillbox:not(:has(#fillrow:not([hidden]),#codebox:not([hidden]),#fillout:not(:empty))){display:none}#gates .row small{flex:1 1 0}#cards{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 6px}.chip{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 11px;border:1px solid var(--mute);border-radius:22px;font-size:14px;font-weight:600;cursor:pointer;line-height:1.2}.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.chip::before{content:"+";font-weight:700}.chip.set,.chip:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:has(:checked)::before{content:"✓"}.chip.set::before{content:none}.chip[aria-expanded=true]{outline:2px solid var(--ink);outline-offset:2px}.chip:has(:focus-visible){outline:3px solid #2467d8;outline-offset:2px}.chip:has(:disabled){opacity:.55}
+.opt{margin-top:10px}.opt .row{margin-top:8px}#steps:not(.notes) small{display:none}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr);gap:16px}#trip{order:-1}.food{columns:1}}
 </style></head><body>
 <header class="band top"><div class="in">
 <div class="row sp"><h1 id="ttl">When to leave for your flight</h1><div class="row"><select id="pick" aria-label="Trip"></select><button id="add">Add flight</button></div></div>
@@ -47,46 +52,44 @@ a{color:inherit}
 </div></header>
 <main>
 <section class="band"><div class="in two">
-<div><h2>Where the time goes</h2><ol id="steps"></ol><div id="zero"></div><p><small id="spread"></small></p><button id="reset">Reset steps to defaults</button></div>
-<div><h2>Your trip</h2><div class="f" id="form">
+<div><h2>Where the time goes</h2><ol id="steps"></ol><div id="zero"></div><p><small id="spread"></small></p><div class="row"><button id="notes" aria-pressed="false">Explain steps</button><button id="reset">Reset steps</button></div></div>
+<div id="trip"><h2>Your trip</h2><div class="f" id="form">
 <label>Flight number<input id="flight" autocomplete="off" placeholder="UA 123"></label>
 <label>Date<input id="date" type="date"></label>
-<div class="w" id="fillbox" hidden><div class="row"><button id="fill">Fill in flight details</button><button id="relook" hidden>Change lookup settings</button></div>
+<div class="w" id="fillbox" hidden><div class="row" id="fillrow"><button id="fill">Fill in flight details</button><button id="relook" hidden>Lookup settings</button></div>
 <form id="codebox" hidden><label>Lookup address, or paste a setup or backup link<input id="url" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="https://….workers.dev"></label><label style="margin-top:8px">Access code<input id="code" type="password" autocomplete="current-password"></label><div class="row" style="margin-top:8px"><button>Save and look up</button><button type="button" id="setlink">Copy setup link</button></div><small>Saved on this device. The setup link holds your access code, so send it only to someone you trust.</small></form>
 <div id="fillout" role="status"></div></div>
-<label>Departure airport<input id="apt" maxlength="3" placeholder="LGA"></label>
-<label>Arrival airport<input id="dest" maxlength="3" placeholder="Optional"></label>
-<label>Scheduled departure<input id="dep" type="time"></label>
-<label>Departure terminal<input id="term" placeholder="B"></label>
-<label>Departure gate<input id="gate" maxlength="10"></label>
-<label>Arrival terminal<input id="aterm" maxlength="20"></label>
-<label>Arrival gate<input id="agate" maxlength="10"></label>
-<label>Airport time zone<select id="tz"><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option><option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona</option><option value="America/Los_Angeles">Pacific</option><option value="America/Anchorage">Alaska</option><option value="Pacific/Honolulu">Hawaii</option><option value="Europe/London">London</option><option value="Europe/Paris">Central Europe</option><option value="Asia/Tokyo">Tokyo</option></select></label>
 <label class="w">Leaving from<input id="from" placeholder="Address or neighborhood" autocomplete="street-address"></label>
 <label>Getting there<select id="mode"><option value="uber">Uber</option><option value="drop">Dropped off</option><option value="transit">Transit</option></select></label>
 <label>Travel minutes<input id="mins" type="number" min="1" max="400" inputmode="numeric"></label>
-<div class="w"><a class="btn" id="maps" target="_blank" rel="noopener">Check live travel time in Google Maps</a><small>Then type the minutes above. Set Maps to your leave time for the best number.</small></div>
-<label>How sure<select id="conf"><option value=".51">80%</option><option value="1">95%</option><option value="1.41">99%</option></select></label>
-<label>Posted security wait, min<input id="wait" type="number" min="0" max="240" inputmode="numeric" placeholder="Optional"></label>
-<label>Posted flight delay, min<input id="late" type="number" min="0" max="1440" inputmode="numeric" placeholder="Optional"></label>
-<div class="w row"><a class="btn" id="track" target="_blank" rel="noopener">Check flight status</a><a class="btn" id="paw" target="_blank" rel="noopener">See airport’s posted waits</a></div>
-<div class="w two" style="gap:0 12px">
-<label class="ck"><input type="checkbox" id="pre">PreCheck</label><label class="ck"><input type="checkbox" id="touch">Touchless ID</label>
-<label class="ck"><input type="checkbox" id="bags">Checking bags</label><label class="ck"><input type="checkbox" id="dog">Dog, in-person check-in</label>
-<label class="ck"><input type="checkbox" id="intl">International</label></div>
-<div class="w row"><button id="share">Copy trip link</button></div><div class="w" id="shareout" role="status"></div>
-</div><h2 style="margin-top:18px">Before you walk out</h2><div id="todo"></div></div></div></section>
-<section class="band soft"><div class="in"><div class="row sp"><h2>Airport checks</h2><button id="go">Refresh</button></div>
-<p id="lmsg" role="status"></p><dl id="live"></dl></div></section>
-<section class="band"><div class="in"><h2 id="fh">Food and coffee</h2><div class="row"><button id="coffee" aria-pressed="false">Coffee only</button><a class="btn" id="ff" target="_blank" rel="noopener">Search for more</a></div><p id="fnote"></p><div class="food" id="foods"></div></div></section>
-<section class="band"><div class="in"><div class="row sp"><h2>Your flights</h2><button id="add2">Add a flight</button></div><div class="cards" id="cards"></div><p id="lstat" style="margin-top:12px"></p><div class="row"><button id="backup">Copy backup link</button><button id="restore">Restore from a link</button></div><div id="bout" role="status"></div><div id="rbox" hidden><label>Paste a backup, setup or trip link<input id="rlink" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></label></div></div></section>
-<section class="band soft"><div class="in"><h2>What is live and what is an estimate</h2>
+<div class="w"><a class="btn" id="maps" target="_blank" rel="noopener">Get travel minutes from Google Maps</a></div>
+<details class="w" id="fd"><summary><b>Flight details</b><small id="fdsum"></small></summary><div class="f">
+<label>Departure airport<input id="apt" maxlength="3" placeholder="LGA"></label>
+<label>Scheduled departure<input id="dep" type="time"></label>
+<label>Departure terminal<input id="term" placeholder="B"></label>
+<label>Departure gate<input id="gate" maxlength="10"></label>
+<label>Arrival airport<input id="dest" maxlength="3" placeholder="Optional"></label>
+<label>Airport time zone<select id="tz"><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option><option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona</option><option value="America/Los_Angeles">Pacific</option><option value="America/Anchorage">Alaska</option><option value="Pacific/Honolulu">Hawaii</option><option value="Europe/London">London</option><option value="Europe/Paris">Central Europe</option><option value="Asia/Tokyo">Tokyo</option></select></label>
+<label>Arrival terminal<input id="aterm" maxlength="20"></label>
+<label>Arrival gate<input id="agate" maxlength="10"></label></div></details>
+<div class="w"><small style="margin-bottom:6px">Optional. Tap to add. Dark means it’s in use.</small><div class="chips" id="opts">
+<label class="chip"><input type="checkbox" id="pre">PreCheck</label><label class="chip"><input type="checkbox" id="touch">Touchless ID</label><label class="chip"><input type="checkbox" id="bags">Checked bags</label><label class="chip"><input type="checkbox" id="dog">Dog</label><label class="chip"><input type="checkbox" id="intl">International</label>
+<button class="chip" type="button" data-o="wait" aria-expanded="false" aria-controls="o-wait"></button><button class="chip" type="button" data-o="late" aria-expanded="false" aria-controls="o-late"></button><button class="chip" type="button" data-o="conf" aria-expanded="false" aria-controls="o-conf"></button></div>
+<div class="opt" id="o-wait" hidden><label>Posted security wait, minutes<input id="wait" type="number" min="0" max="240" inputmode="numeric" placeholder="Leave empty for the typical wait"></label><div class="row"><a class="btn" id="paw" target="_blank" rel="noopener">See airport’s posted waits</a></div></div>
+<div class="opt" id="o-late" hidden><label>Posted flight delay, minutes<input id="late" type="number" min="0" max="1440" inputmode="numeric" placeholder="Leave empty if on time"></label><div class="row"><a class="btn" id="track" target="_blank" rel="noopener">Check flight status</a></div></div>
+<div class="opt" id="o-conf" hidden><label>How sure you want to be of making it<select id="conf"><option value=".51">80%</option><option value="1">95%</option><option value="1.41">99%</option></select></label></div></div>
+</div></div></div></section>
+<details class="band"><summary class="in"><h2>Before you walk out</h2><small id="tsum"></small></summary><div class="in" id="todo"></div></details>
+<details class="band"><summary class="in"><h2>Airport checks</h2><small id="asum"></small></summary><div class="in"><div class="row sp"><p id="lmsg" role="status"></p><button id="go">Refresh</button></div><dl id="live"></dl></div></details>
+<details class="band"><summary class="in"><h2 id="fh">Food and coffee</h2><small id="fsum"></small></summary><div class="in"><div class="row"><button id="coffee" aria-pressed="false">Coffee only</button><a class="btn" id="ff" target="_blank" rel="noopener">Search for more</a></div><p id="fnote"></p><div class="food" id="foods"></div></div></details>
+<section class="band"><div class="in"><div class="row sp"><h2>Your flights</h2><button id="add2">Add a flight</button></div><div class="cards" id="cards"></div><p id="lstat" style="margin-top:12px"></p><div class="row"><button id="share">Copy this trip’s link</button><button id="backup">Copy backup link</button><button id="restore">Restore from a link</button></div><div id="shareout" role="status"></div><div id="bout" role="status"></div><div id="rbox" hidden><label>Paste a backup, setup or trip link<input id="rlink" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></label></div></div></section>
+<details class="band"><summary class="in"><h2>What is live and what is an estimate</h2></summary><div class="in">
 <p><b>Updates by itself:</b> FAA airport delays and airport forecasts, about every 15 minutes. Updates can run late, so check the time shown.</p>
 <p><b>You enter:</b> travel minutes and posted security waits, plus flight details and delays unless you look them up. No free traffic or security feed works here.</p>
 <p><b>Your trips:</b> saved only in this browser. To use one on another phone, copy its trip link. The link contains your trip details, including the starting address.</p>
 <p><b>Estimates:</b> security, counter, walking, pet relief and boarding-start times, plus the safety cushion. These are planning assumptions, not measured odds, so the "how sure" setting is a guide. LaGuardia and JFK show security waits on their own sites, but the page can’t read them, so type in the posted number. It replaces the typical wait and keeps the safety margin.</p>
 <p><b>Check-in cutoffs:</b> United, Delta, American, Southwest, JetBlue and Alaska rules are built in from published guidance. Other airlines use 45 minutes domestic and 60 international. Confirm with your airline.</p>
-</div></section></main>
+</div></details></main>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const T=['flight','apt','date','dep','term','tz','from','mode','mins','conf','wait','dest','late','gate','aterm','agate'],C=['pre','touch','bags','dog','intl'];
@@ -193,7 +196,7 @@ const own=k=>{try{return localStorage[k]||mem[k]||''}catch{return mem[k]||''}},k
 let busy=false,feed=null,trips={},cur=null,onlyC=false;
 try{cur=localStorage.trip}catch{}
 const t=()=>({...DEF,...(trips[cur]||{})}),air=f=>(f.flight.toUpperCase().match(/^\s*([A-Z][A-Z0-9]|[0-9][A-Z])/)||[])[1]||'';
-const epoch=(d,h,tz)=>{const u=Date.parse(d+'T'+h+':00Z');if(isNaN(u))return NaN;const off=x=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(x).map(q=>[q.type,q.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-x};let r=u-off(u);return u-off(r)};
+const epoch=(d,h,tz)=>{if(!d||!h)return NaN;const u=Date.parse(d+'T'+h+':00Z');if(isNaN(u))return NaN;const off=x=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(x).map(q=>[q.type,q.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-x};let r=u-off(u);return u-off(r)};
 const clock=(ms,tz)=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz});
 function cutoff(f){const a=air(f),b=f.bags||f.dog;if(f.intl)return 60;if(a==='DL')return f.apt==='JFK'?(b?60:45):(b?45:30);if(a==='AS')return 50;if(a==='WN')return b?45:10;return 45}
 function calc(f,lv,delay=0){
@@ -232,11 +235,13 @@ function render(){
  $('pick').innerHTML=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||'')).map(i=>`<option value="${esc(i)}"${i===cur?' selected':''}>${esc((trips[i].flight||'New flight')+' '+(trips[i].date||'').slice(5))}</option>`).join('');
  setZone(f.tz);for(const i of T)if(document.activeElement!==$(i))$(i).value=f[i];for(const i of C)$(i).checked=!!f[i];
  for(const e of $('form').querySelectorAll('input,select'))e.disabled=!trips[cur];
+ for(const b of $('opts').querySelectorAll('button')){const k=b.dataset.o,v=f[k],on=k==='conf'||(v!==''&&v!=null);b.disabled=!trips[cur];b.classList.toggle('set',on);b.textContent=k==='conf'?'How sure: '+({'.51':'80%','1.41':'99%'}[v]||'95%'):(k==='wait'?'Security wait':'Flight delay')+(on?`: ${v} min`:'')}
+ const go=trips[cur]&&f.dep?epoch(f.date||'2026-01-01',f.dep,f.tz):NaN;$('fdsum').textContent=!trips[cur]?'':[(f.apt||'?')+(f.dest?' to '+f.dest:''),isNaN(go)?'add departure time':clock(go,f.tz),f.term&&'Terminal '+f.term,f.gate&&'Gate '+f.gate].filter(Boolean).join(' · ');fillrow(f);
  $('track').href='https://www.google.com/search?q='+encodeURIComponent((f.flight||'')+' flight status');$('share').disabled=!trips[cur];
  $('fillbox').hidden=!trips[cur];$('lstat').textContent=own('code')&&own('lookup')?'Flight lookup is set up here: address and access code saved.':'Flight lookup isn’t set up here. Tap “Restore from a link” and paste your setup or backup link, or tap “Fill in flight details” on a trip.';$('relook').hidden=!own('code');$('relook').style.display=own('code')?'':'none';$('fill').textContent=f.filled?'Update flight details':'Fill in flight details';
  $('maps').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent((f.apt||'')+' airport'+(f.term?' terminal '+f.term:''))+(f.from?'&origin='+encodeURIComponent(f.from):'')+'&travelmode='+(f.mode==='transit'?'transit':'driving');
  const pw={LGA:'https://www.laguardiaairport.com/',JFK:'https://www.jfkairport.com/',EWR:'https://www.newarkairport.com/',MYR:'https://www.flymyrtlebeach.com/flight-information/tsa-security/'}[f.apt];$('paw').hidden=!pw;$('paw').style.display=pw?'':'none';if(pw)$('paw').href=pw;
- $('todo').innerHTML=trips[cur]?CK(f).map(([k,n])=>`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`).join(''):'';$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();
+ $('todo').innerHTML=trips[cur]?CK(f).map(([k,n])=>`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`).join(''):'';{const l=trips[cur]?CK(f):[];$('tsum').textContent=l.length?l.filter(([k])=>f.done?.[k]).length+' of '+l.length+' done':''}$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();
  for(const i of['why','later','flag','spread'])$(i).textContent='';$('steps').innerHTML=$('zero').innerHTML='';
  gates(f);
  if(!trips[cur]){$('big').textContent='--:--';$('count').textContent='Add a flight to start.';food(f);live(lv,f);return}
@@ -258,6 +263,10 @@ function render(){
  if(foc)($('steps').querySelector(`[data-s="${foc}"]:not(:disabled)`)||$('zero').querySelector(`[data-s="${foc.slice(0,-1)}+"]`))?.focus({preventScroll:true});
  $('spread').textContent=r.byCut?'Your leave time is earlier than these steps need, because the check-in cutoff comes first.':'';
  food(f);live(lv,f)}
+const fillrow=f=>{const h=!!f.filled&&!$('fd').open;$('fillrow').hidden=h;$('fillrow').style.display=h?'none':''};
+// Flight details open by themselves only while they still need filling in, never in the middle of typing.
+const fold=()=>{$('fd').open=!!trips[cur]&&!t().filled&&!t().dep;optOpen(null)};
+function optOpen(k){for(const b of $('opts').querySelectorAll('button')){const on=b.dataset.o===k;b.setAttribute('aria-expanded',on);$('o-'+b.dataset.o).hidden=!on}if(k)$(k).focus()}
 function wxAt(code,sec){const a=feed?.weather?.[code];if(!a)return'';const hit=a.filter(x=>x.from<=sec&&x.to>sec);if(!hit.length)return'';
  const W={TS:'thunderstorms',FZ:'freezing precipitation',SN:'snow',PL:'sleet',FG:'fog',RA:'rain',DZ:'drizzle',BR:'mist',HZ:'haze'};
  // Later TEMPO/PROB/BECMG lines sit on top of the base line, so report the worst of all that apply.
@@ -265,7 +274,8 @@ function wxAt(code,sec){const a=feed?.weather?.[code];if(!a)return'';const hit=a
  return[[...o].join(', ')||'no rain or snow',g>=20?`wind to ${g} knots`:'',low<1000?`clouds at ${low} ft`:'',vis<3?'low visibility':''].filter(Boolean).join(', ')}
 const faaAt=c=>feed?.faa?(feed.faa.airports[c]||[]).join('; ')||'nothing reported by the FAA':'';
 function info(f){const D=f.date&&f.dep?epoch(f.date,f.dep,f.tz)/1e3:NaN;return{weather:wxAt(f.apt,D),delay:+f.late||0}}
-function live(lv,f){const D=epoch(f.date||'x',f.dep||'x',f.tz)/1e3,m=$('lmsg');if(!feed){m.textContent=feed===false?'Couldn’t load airport data. Check your connection and refresh.':'Loading airport data…';$('live').innerHTML='';return}
+function live(lv,f){const D=epoch(f.date||'x',f.dep||'x',f.tz)/1e3,m=$('lmsg');if(!feed){m.textContent=feed===false?'Couldn’t load airport data. Check your connection and refresh.':'Loading airport data…';$('live').innerHTML='';$('asum').textContent='';return}
+ $('asum').textContent=!feed.faa?'FAA data didn’t load':[f.apt,f.dest].filter(Boolean).map(a=>a+((feed.faa.airports[a]||[]).length?': FAA delay':': no FAA delays')).join(' · ');
  const age=Math.round((Date.now()/1e3-feed.built)/60);m.textContent=`Updated ${age<1?'just now':age<60?age+' min ago':age<2880?Math.floor(age/60)+' h '+age%60+' min ago':Math.floor(age/1440)+' days ago'}.${age>60?' This is old, so check the FAA page linked below.':''}`;
  const rows=[f.apt,f.dest].filter(Boolean).flatMap(a=>[[a+' delays',feed.faa?faaAt(a):'FAA data didn’t load'],[a+' forecast',feed.weather?wxAt(a,a===f.apt?D:D+7200)||'not available for that time or airport':'Forecast data didn’t load']]);
  $('live').innerHTML=rows.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1][0].toUpperCase()+x[1].slice(1))}</dd></div>`).join('')+'<div><dt>Sources</dt><dd><a href="https://nasstatus.faa.gov/" target="_blank" rel="noopener">FAA</a>, <a href="https://aviationweather.gov/" target="_blank" rel="noopener">Aviation Weather Center</a></dd></div>'}
@@ -273,9 +283,9 @@ async function load(){try{const x=await fetch('data.json?t='+Date.now(),{cache:'
 const fkey=f=>f.apt+' '+String(f.term||'').toUpperCase().replace(/TERMINAL|\s/g,'');
 function food(f){const k=fkey(f),x=FOOD[k]||FOOD[f.apt];$('fh').textContent=`Food and coffee at ${f.apt||'the airport'}${f.term?', terminal '+f.term:''}`;
  $('ff').href='https://www.google.com/search?q='+encodeURIComponent('restaurants and coffee '+f.apt+' airport'+(f.term?' terminal '+f.term:''));$('fnote').textContent=(x?x.src+'. Hours can change.':['LGA','JFK'].includes(f.apt)?'Enter your terminal to see its list.':'No saved list for this airport. Use the search.');
- $('foods').innerHTML=(x?.l||[]).filter(i=>!onlyC||/coffee/i.test(i.k)).map(i=>`<div><b>${esc(i.n)}</b><small>${esc([i.k,i.w,i.h].filter(Boolean).join(' · '))}</small></div>`).join('')}
+ $('fsum').textContent=x?x.l.length+' places':'';$('foods').innerHTML=(x?.l||[]).filter(i=>!onlyC||/coffee/i.test(i.k)).map(i=>`<div><b>${esc(i.n)}</b><small>${esc([i.k,i.w,i.h].filter(Boolean).join(' · '))}</small></div>`).join('')}
 const when=ms=>{const d=new Date(ms),h=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?h:d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+h};
-function gates(f){const g=$('gates');g.hidden=!trips[cur]||!f.flight;if(g.hidden){g.innerHTML='';return}const cell=(n,v)=>`<div><small>${n}</small>${v?`<b>${esc(v)}</b>`:'<b class="no">Not posted yet</b>'}</div>`,row=(l,a,x,y)=>`<div class="g"><div><small>${l}</small><b>${esc(a||'?')}</b></div>${cell('Terminal',x)}${cell('Gate',y)}</div>`;
+function gates(f){const g=$('gates');g.hidden=!trips[cur]||!f.flight;if(g.hidden){g.innerHTML=g.dataset.h='';return}const cell=(n,v)=>`<div><small>${n}</small>${v?`<b>${esc(v)}</b>`:'<b class="no">Not posted yet</b>'}</div>`,row=(l,a,x,y)=>`<div class="g"><div><small>${l}</small><b>${esc(a||'?')}</b></div>${cell('Terminal',x)}${cell('Gate',y)}</div>`;
  const h=row('Departs',f.apt,f.term,f.gate)+row('Arrives',f.dest,f.aterm,f.agate)+`<div class="row"><button id="regate"${busy?' disabled':''}>${busy?'Checking…':'Refresh gates'}</button><small>${f.filled?'Last checked '+esc(when(f.filled))+'. Gates can change.':'Not looked up yet.'}</small></div>`;
  if(g.dataset.h!==h){const had=document.activeElement?.id==='regate';g.innerHTML=h;g.dataset.h=h;if(had)$('regate').focus({preventScroll:true})}}
 function cards(){const day=f=>new Date(f.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -283,13 +293,16 @@ function cards(){const day=f=>new Date(f.date+'T12:00:00').toLocaleDateString('e
 let sure={};const save=()=>{try{localStorage.trips=JSON.stringify(trips)}catch{$('flag').textContent='This browser isn’t saving trips. They’ll be gone when you close the page.'}};
 function put(ch,id=cur){if(!trips[id])return;trips[id]={...DEF,...trips[id],...ch};render();save()}
 function edit(e){if(!trips[cur]||['code','url'].includes(e?.target.id))return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;
- if(f.intl!==!!trips[cur].intl)f.board=f.intl?'50':'35';if(['flight','date','apt'].some(k=>f[k]!==t()[k])){if(trips[cur].filled)f.term=f.gate=f.aterm=f.agate='';f.filled=0}put(f)}
+ if(f.intl!==!!trips[cur].intl)f.board=f.intl?'50':'35';if(['flight','date','apt'].some(k=>f[k]!==t()[k])){if(trips[cur].filled)f.term=f.gate=f.aterm=f.agate='';if(trips[cur].filled)$('fd').open=true;f.filled=0}put(f)}
 $('steps').onclick=$('zero').onclick=e=>{const b=e.target.closest('button');if(!b||!trips[cur])return;const k=b.dataset.s.slice(0,-1),d=b.dataset.s.endsWith('+')?5:-5,f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;
  if(s.fld)put({[s.fld]:String(Math.max(k==='board'?10:0,Math.round(s.v)+d))});else put({adj:{...f.adj,[k]:Math.max(0,s.v+d)-s.base}})};
 $('todo').onchange=e=>put({done:{...t().done,[e.target.dataset.k]:e.target.checked}});
 $('reset').onclick=()=>{const f=t();put({adj:{},cush:'20',food:'0',board:f.intl?'50':'35'})};
 $('form').addEventListener('input',edit);
-const choose=i=>{if(i!==cur){$('fillout').textContent='';$('codebox').hidden=true}cur=i;try{localStorage.trip=i}catch{}render()};
+$('fd').addEventListener('toggle',()=>fillrow(t()));
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)optOpen(b.getAttribute('aria-expanded')==='true'?null:b.dataset.o)};
+$('notes').onclick=()=>{const on=$('steps').classList.toggle('notes');$('notes').setAttribute('aria-pressed',on);$('notes').textContent=on?'Hide explanations':'Explain steps'};
+const choose=i=>{if(i!==cur){$('fillout').textContent='';$('codebox').hidden=true}cur=i;try{localStorage.trip=i}catch{}fold();render()};
 $('pick').onchange=e=>choose(e.target.value);
 function add(x={}){const l=trips[cur]||{},id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);trips[id]={...DEF,from:l.from||'',mode:l.mode||'uber',pre:l.pre??true,cush:l.cush||'20',...x};choose(id);save()}
 $('add').onclick=$('add2').onclick=()=>{add();$('flight').focus()};
@@ -310,7 +323,7 @@ const bare=x=>String(x||'').replace(/^(terminal|gate)\s*/i,'').slice(0,20);
 function useLeg(id,x,at,auto){if(!trips[id])return;const d=x.dep,a=x.arr,[date,dep]=localParts(d.local),z=zone(d),u=utcMs(d.utc),v=utcMs(d.revisedUtc),late=u&&v?Math.round((v-u)/6e4):null,intl=!!(d.country&&a.country&&d.country!==a.country),was={...DEF,...trips[id]},from=d.iata.toUpperCase(),to=a.iata.toUpperCase();
  const same=was.apt===from&&was.date===date&&(!was.dest||was.dest===to),old=k=>same?was[k]:'';
  const ch={term:bare(d.terminal)||old('term'),gate:bare(d.gate).slice(0,10)||old('gate'),aterm:bare(a.terminal)||old('aterm'),agate:bare(a.gate).slice(0,10)||old('agate'),late:late===null?old('late'):late>=5?String(late):'',filled:at};
- if(!auto){setZone(z);Object.assign(ch,{apt:from,dest:to,date,dep,intl});if(z)ch.tz=z;if(intl!==!!was.intl)ch.board=intl?'50':'35';if(cur!==id)choose(id)}
+ if(!auto){setZone(z);Object.assign(ch,{apt:from,dest:to,date,dep,intl});if(z)ch.tz=z;if(intl!==!!was.intl)ch.board=intl?'50':'35';if(cur!==id)choose(id);$('fd').open=false}
  put(ch,id);const st=String(x.status||'').toLowerCase(),moved=auto&&dep&&dep!==was.dep,gone=/cancel/.test(st);if(cur!==id||(auto&&!moved&&!gone&&!(late>=5)))return;
  $('fillout').innerHTML=`<p>${auto?'':`<b>${esc(from)} to ${esc(to||'?')}, ${esc(legTime(d))}.</b> `}${late>=5?`Posted ${late} minutes late. `:''}${gone?'<span class="warn">Listed as cancelled. Check with the airline.</span> ':''}${moved?`The schedule now shows ${esc(legTime(d))}. Tap “Update flight details” to use it. `:''}${z||auto?'':'Set the time zone yourself. '}Check these against your booking.</p><small>Flight data by <a href="https://aerodatabox.com/" target="_blank" rel="noopener">AeroDataBox</a>.</small>`;
  if(auto&&(gone||moved)){$('note').hidden=false;$('note').textContent=gone?'This flight is listed as cancelled. Check with the airline.':`The schedule now shows a ${legTime(d)} departure. Check “Your trip” below.`}}
@@ -367,7 +380,7 @@ function fromLink(x=location.hash){if(!x.includes('#trip='))return;tidy();const 
 // Pasting one also replaces the lookup settings. Just opening one never replaces settings already saved.
 function fromBackup(x=location.hash,pasted=false){if(!x.includes('backup='))return;tidy();const o=$('note'),b=readLink(x,'backup');o.hidden=false;if(!b){o.textContent='That backup link couldn’t be read. Copy it again.';return}
  let n=0,last;for(const[i,y]of Object.entries(b.t||{}).slice(0,200))if(/^[\w-]{1,40}$/.test(i)&&y&&typeof y==='object'&&!Object.hasOwn(trips,i)){trips[i]={...DEF,...clean(y)};last=i;n++}
- const u=lookupUrl(b.u),good=u&&typeof b.c==='string'&&b.c,use=good&&(pasted||!own('code')||!own('lookup'));if(use)saveSetup(u,b.c);if(!trips[cur]&&last)cur=last;save();render();
+ const u=lookupUrl(b.u),good=u&&typeof b.c==='string'&&b.c,use=good&&(pasted||!own('code')||!own('lookup'));if(use)saveSetup(u,b.c);if(!trips[cur]&&last){cur=last;fold()}save();render();
  o.textContent=`Restored ${n} ${n===1?'trip':'trips'}${use?' and your lookup settings':''}.${good?'':' This backup has no lookup address or access code, because none were saved where you copied it.'}`;return true}
 $('backup').onclick=async()=>{const l=location.href.split('#')[0]+'#backup='+pack({u:own('lookup'),c:own('code'),t:trips}),o=$('bout');try{await navigator.clipboard.writeText(l);o.textContent='Backup link copied. Paste it into Notes to keep it. It includes your trips, starting addresses and access code, so keep it private.'}catch{o.innerHTML='<label>Copy this link<input id="blink" readonly></label>';$('blink').value=l;$('blink').select()}};
 $('restore').onclick=()=>{$('rbox').hidden=false;$('rlink').focus()};
@@ -376,6 +389,6 @@ $('rlink').addEventListener('input',()=>{const x=$('rlink').value;if(!/#|%23/.te
 try{trips=JSON.parse(localStorage.trips||'{}')||{}}catch{}
 if(!trips[cur]){const day=new Date(Date.now()-864e5).toISOString().slice(0,10),k=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||''));cur=k.find(i=>trips[i].date>=day)||k[0]||null}
 fromSetup();fromBackup();fromLink();addEventListener('hashchange',()=>{fromSetup();fromBackup();fromLink()});addEventListener('storage',e=>{if(e.key==='trips'){try{trips=JSON.parse(e.newValue||'{}')||{}}catch{}render()}});
-render();load();setInterval(()=>{if(!$('form').contains(document.activeElement))render()},30000);setInterval(load,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();autoGate()}});autoGate();setInterval(autoGate,6e4);
+fold();render();load();setInterval(()=>{if(!$('form').contains(document.activeElement))render()},30000);setInterval(load,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();autoGate()}});autoGate();setInterval(autoGate,6e4);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
