@@ -33,7 +33,7 @@ The site is public, so it can't hold a flight-data key. `lookup/` keeps the key 
 
 **Where is my plane.** `GET /?plane=` returns an aircraft's position from [adsb.lol](https://www.adsb.lol/) ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), or [adsb.fi](https://adsb.fi/) (personal, non-commercial use) if that fails, plus its flights that day from AeroDataBox. Positions are free. The flight list counts toward the 95 paid lookups and is kept for an hour.
 
-**Updating.** The deploy button makes Cloudflare its own copy of `lookup/`. To deploy straight from this repository instead, open the Worker's **Settings > Builds**, disconnect the copy, connect this repository, and set the root directory to `lookup`. Pushes then update the Worker.
+**Updating.** Connect the Worker to this repository under **Settings > Builds** with the path set to `/lookup`. Each push to `main` then deploys both the site and the Worker. The deploy button above makes a separate copy instead, so a Worker created that way needs this change once.
 
 Never commit a key, the access code or the Worker's address. Tests: `cd lookup && node --test`.
 
