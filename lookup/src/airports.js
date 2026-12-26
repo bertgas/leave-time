@@ -6,3 +6,15 @@ export function airport(code) {
   const m = /^[A-Z]{3}$/.test(code || '') && (' ' + LIST).match(new RegExp(` ${code}(-?[\\d.]+),(-?[\\d.]+)`));
   return m ? { lat: +m[1], lon: +m[2] } : null;
 }
+
+// The closest listed airport, with miles and the compass direction from the airport to the point.
+export function nearest(lat, lon) {
+  const rad = Math.PI / 180;
+  let best = null;
+  for (const [, code, a, b] of LIST.matchAll(/([A-Z]{3})(-?[\d.]+),(-?[\d.]+)/g)) {
+    const dy = lat - a, dx = (((lon - b + 540) % 360) - 180) * Math.cos(((lat + +a) / 2) * rad), d = dx * dx + dy * dy;
+    if (!best || d < best.d) best = { code, d, dx, dy };
+  }
+  const dir = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round((Math.atan2(best.dx, best.dy) / rad + 360) / 45) % 8];
+  return { code: best.code, miles: Math.round(Math.sqrt(best.d) * 69), dir };
+}

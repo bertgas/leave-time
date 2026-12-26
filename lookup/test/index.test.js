@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { nearest } from '../src/airports.js';
+import { parseReg, readPosition } from '../src/plane.js';
 import worker, { Ledger, parseFlight, validDate, trim } from '../src/index.js';
 
 const day = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
@@ -23,7 +25,8 @@ function setup(vars = {}, provider = () => Response.json([leg('AAA', 'BBB', '10:
     worker.fetch(new Request(`https://x/?flight=${flight}&date=${date}`, { headers: { Authorization: 'Bearer ' + encodeURIComponent(code) } }), env);
   const drive = (body = {}, code = 'long enough code') => worker.fetch(new Request('https://x/', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent(code) },
     body: JSON.stringify({ from: '1 Main St', apt: 'LGA', term: 'B', depart: Date.now() + 864e5, ...body }) }), env);
-  return { ask, calls, env, drive, map };
+  const plane = (reg, extra = '', code = 'long enough code') => worker.fetch(new Request(`https://x/?plane=${reg}&date=${day}${extra}`, { headers: { Authorization: 'Bearer ' + encodeURIComponent(code) } }), env);
+  return { ask, calls, env, drive, map, plane };
 }
 
 test('parses flight numbers', () => {
@@ -124,4 +127,37 @@ test('a phone position skips the address search and is never stored', async () =
   assert.ok(calls.at(-1).url.includes('/40.1234,-73.5:') && !calls.some(c => c.url.includes('/geocode/')));
   assert.ok(!JSON.stringify([...map]).includes('40.1234'));
   for (const at of [{ lat: 91, lon: 0 }, { lat: '1', lon: 2 }, {}, 'x']) assert.equal((await drive({ at })).status, 400);
+});
+
+const seen = (over = {}) => ({ ac: [{ r: 'N730YX', flight: 'RPA3420 ', lat: 40.22905, lon: -74.9375, alt_baro: 8775, gs: 316.9, track: 43.2, seen_pos: 0.4, ...over }] });
+
+test('reads positions, ground, stale fixes and missing planes', () => {
+  assert.deepEqual([parseReg('n730yx'), parseReg('G-KELS'), parseReg('../x'), parseReg('')], ['N730YX', 'G-KELS', null, null]);
+  const p = readPosition(seen(), 'N730YX', 1e6);
+  assert.deepEqual([p.feet, p.ground, p.callsign, p.at], [8775, false, 'RPA3420', 999600]);
+  assert.equal(p.near.code, 'TTN');
+  assert.equal(readPosition(seen({ alt_baro: 'ground' }), 'N730YX', 1e6).ground, true);
+  assert.equal(readPosition(seen({ lat: undefined, lastPosition: { lat: 1, lon: 2, seen_pos: 600 } }), 'N730YX', 1e6).at, 4e5);
+  assert.equal(readPosition(seen({ r: 'N1' }), 'N730YX', 1e6), null);
+  assert.equal(readPosition({ ac: [] }, 'N730YX', 1e6), null);
+  assert.deepEqual(nearest(40.64, -73.78), { code: 'JFK', miles: 0, dir: nearest(40.64, -73.78).dir });
+  assert.equal(nearest(41.1, -73.78).code, 'HPN');
+});
+
+test('plane lookup: free position, one paid flight list, fallback source', async () => {
+  const own = { ...leg('EWR', 'MYR', '15:16'), aircraft: { reg: 'N730YX' } };
+  let lol = () => Response.json(seen());
+  const { plane, ask, calls } = setup({ MAX_LOOKUPS_31_DAYS: '1' }, u => (u.includes('adsb.lol') ? lol() : u.includes('adsb.fi') ? Response.json(seen({ gs: 1 })) : Response.json([own])));
+  assert.equal((await plane('N730YX', '', 'wrong')).status, 401);
+  assert.equal((await plane('..')).status, 400);
+  assert.equal(calls.length, 0);
+  const j = await (await plane('N730YX')).json();
+  assert.deepEqual([j.where.source, j.flights[0].reg, j.error, j.tracking], ['adsb.lol', 'N730YX', '', true]);
+  assert.ok(calls.some(c => c.url.includes(`/flights/reg/N730YX/${day}`)));
+  await plane('N730YX');
+  assert.equal(calls.length, 2);
+  assert.equal((await ask('ZZ1')).status, 429);
+  lol = () => new Response('', { status: 500 });
+  const k = await (await plane('N1AB')).json();
+  assert.deepEqual([k.where, k.tracking, k.flights, k.error], [null, true, null, 'limit']);
 });

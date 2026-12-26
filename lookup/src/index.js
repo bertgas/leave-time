@@ -1,6 +1,8 @@
 // Looks up a flight number for the leave-time app without exposing the data key.
 // GET /?flight=UA123&date=2027-01-15 with "Authorization: Bearer <access code>".
 // POST / with {from, apt, term, depart} returns the drive time. The address goes in the body to keep it out of URLs.
+// GET /?plane=N12345&date=2027-01-15 returns where that aircraft is and its flights that day. Add &fresh=1 to refetch sooner.
+import { parseReg, position } from './plane.js';
 import { readTrip, travel } from './travel.js';
 
 const HOST = 'aerodatabox.p.rapidapi.com';
@@ -27,12 +29,12 @@ export function validDate(s, now = Date.now()) {
 export function trim(list) {
   const side = m => ({
     iata: m?.airport?.iata || '', name: m?.airport?.name || '', country: m?.airport?.countryCode || '', tz: m?.airport?.timeZone || '',
-    local: m?.scheduledTime?.local || '', utc: m?.scheduledTime?.utc || '', revisedUtc: m?.revisedTime?.utc || '',
+    local: m?.scheduledTime?.local || '', utc: m?.scheduledTime?.utc || '', revisedUtc: m?.revisedTime?.utc || '', runwayUtc: m?.runwayTime?.utc || '',
     terminal: m?.terminal || '', gate: m?.gate || '',
   });
   const seen = new Set();
   return (Array.isArray(list) ? list : [])
-    .map(f => ({ number: f.number || '', status: f.status || '', dep: side(f.departure), arr: side(f.arrival) }))
+    .map(f => ({ number: f.number || '', status: f.status || '', reg: f.aircraft?.reg || '', model: f.aircraft?.model || '', dep: side(f.departure), arr: side(f.arrival) }))
     .filter(f => {
       const key = f.dep.iata + f.arr.iata + f.dep.local;
       return f.dep.iata && f.dep.local && !seen.has(key) && seen.add(key);
@@ -44,7 +46,7 @@ export class Ledger {
   constructor(state, env) { this.store = state.storage; this.env = env; this.queue = Promise.resolve(); }
 
   fetch(req) {
-    const run = this.queue.then(async () => (req.method === 'POST' ? this.travel(await req.json()) : this.lookup(new URL(req.url))));
+    const run = this.queue.then(async () => (req.method === 'POST' ? this.travel(await req.json()) : new URL(req.url).searchParams.has('plane') ? this.plane(new URL(req.url).searchParams) : this.lookup(new URL(req.url))));
     this.queue = run.catch(() => {});
     return run;
   }
@@ -66,35 +68,54 @@ export class Ledger {
   }
 
   async lookup(url) {
-    const flight = url.searchParams.get('flight'), date = url.searchParams.get('date'), now = Date.now(), key = `r:${flight}:${date}`;
+    const { status = 200, ...body } = await this.flights('number', url.searchParams.get('flight'), url.searchParams.get('date'), 6e5);
+    return Response.json(body, { status });
+  }
+
+  // Positions are free. The aircraft's flights that day cost a paid lookup, so they are kept for an hour, or 10 minutes when asked to refresh.
+  async plane(q) {
+    const reg = q.get('plane'), now = Date.now(), pkey = 'p:' + reg, last = await this.store.get(pkey);
+    let where = last?.where;
+    if (!last || now - last.at > 2e4) {
+      where = await position(reg, now);
+      for (const k of (await this.store.list({ prefix: 'p:' })).keys()) await this.store.delete(k);
+      if (where !== undefined) await this.store.put(pkey, { at: now, where });
+    }
+    const f = await this.flights('reg', reg, q.get('date'), q.get('fresh') ? 6e5 : 36e5);
+    return Response.json({ reg, where: where || null, tracking: where !== undefined, seen: last && now - last.at <= 2e4 ? last.at : now, flights: f.flights || null, checked: f.checked || null, error: f.error || '' });
+  }
+
+  async flights(by, id, date, keep) {
+    const now = Date.now(), key = by === 'number' ? `r:${id}:${date}` : `r:${by}:${id}:${date}`;
     // Details change close to departure, so remember near flights only briefly.
     const near = Date.parse(date + 'T00:00:00Z') < now + 2 * DAY;
     const hit = await this.store.get(key);
-    if (hit && now - hit.at < (near ? 6e5 : DAY / 2)) return Response.json({ flights: hit.flights, checked: hit.at });
+    if (hit && now - hit.at < (near ? keep : DAY / 2)) return { flights: hit.flights, checked: hit.at };
+    const fail = (error, status) => ({ error, status, ...(by === 'reg' && hit ? { flights: hit.flights, checked: hit.at } : {}) });
 
     const max = Number(this.env.MAX_LOOKUPS_31_DAYS) || 95;
     const spent = ((await this.store.get('spent')) || []).filter(t => t > now - 31 * DAY);
-    if (spent.length >= max) return Response.json({ error: 'limit' }, { status: 429 });
+    if (spent.length >= max) return fail('limit', 429);
     spent.push(now); // counted before the call, so a failure can never undercount
     await this.store.put('spent', spent);
 
     let r;
     try {
-      r = await fetch(`https://${HOST}/flights/number/${flight}/${date}?dateLocalRole=Departure&withAircraftImage=false&withLocation=false`,
+      r = await fetch(`https://${HOST}/flights/${by}/${encodeURIComponent(id)}/${date}?dateLocalRole=Departure&withAircraftImage=false&withLocation=false`,
         { headers: { 'X-RapidAPI-Key': this.env.RAPIDAPI_KEY, 'X-RapidAPI-Host': HOST }, signal: AbortSignal.timeout(15000) });
-    } catch { return Response.json({ error: 'provider' }, { status: 502 }); }
+    } catch { return fail('provider', 502); }
     let flights = [];
     if (r.status === 200) {
-      try { flights = trim(await r.json()); } catch { return Response.json({ error: 'provider' }, { status: 502 }); }
+      try { flights = trim(await r.json()); } catch { return fail('provider', 502); }
     } else if (r.status !== 204 && r.status !== 404) {
       console.log('provider status', r.status);
       const error = r.status === 429 ? 'limit' : r.status === 401 || r.status === 403 ? 'key' : 'provider';
-      return Response.json({ error }, { status: r.status === 429 ? 429 : 502 });
+      return fail(error, r.status === 429 ? 429 : 502);
     }
     const old = await this.store.list({ prefix: 'r:' });
     for (const [k, v] of old) if (now - v.at > DAY) await this.store.delete(k);
     await this.store.put(key, { at: now, flights });
-    return Response.json({ flights, checked: now });
+    return { flights, checked: now };
   }
 }
 
@@ -121,6 +142,11 @@ export default {
       return send(await ledger.fetch('https://ledger/', { method: 'POST', body: JSON.stringify(trip) }));
     }
     const q = new URL(req.url).searchParams, flight = parseFlight(q.get('flight')), date = q.get('date');
+    if (q.has('plane')) {
+      const reg = parseReg(q.get('plane'));
+      if (!reg || !validDate(date)) return reply({ error: 'input' }, 400);
+      return send(await ledger.fetch(`https://ledger/?plane=${reg}&date=${date}${q.get('fresh') ? '&fresh=1' : ''}`));
+    }
     if (!flight || !validDate(date)) return reply({ error: 'input' }, 400);
     return send(await ledger.fetch(`https://ledger/?flight=${flight}&date=${date}`));
   },

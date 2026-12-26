@@ -31,6 +31,8 @@ The site is public, so it can't hold a flight-data key. `lookup/` keeps the key 
 
 **Drive times (optional).** Create a free [TomTom key](https://my.tomtom.com/keys) and add it to the Worker as a secret named `TOMTOM_KEY`. TomTom's free plan [blocks requests past the allowance](https://docs.tomtom.com/platform/documentation/my-tomtom/freemium-and-pay-as-you-grow-faqs) instead of billing, and the Worker also stops at 2,000 TomTom calls in any 31 days. The starting address is sent to TomTom and remembered on Cloudflare for about a day. A phone position, sent only while **Current location** is on, is not stored. Airport positions come from [OurAirports](https://ourairports.com/data/) (public domain).
 
+**Where is my plane.** `GET /?plane=` returns an aircraft's position from [adsb.lol](https://www.adsb.lol/) ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), or [adsb.fi](https://adsb.fi/) (personal, non-commercial use) if that fails, plus its flights that day from AeroDataBox. Positions are free. The flight list counts toward the 95 paid lookups and is kept for an hour.
+
 **Updating.** The deploy button makes Cloudflare its own copy of `lookup/`. To deploy straight from this repository instead, open the Worker's **Settings > Builds**, disconnect the copy, connect this repository, and set the root directory to `lookup`. Pushes then update the Worker.
 
 Never commit a key, the access code or the Worker's address. Tests: `cd lookup && node --test`.
