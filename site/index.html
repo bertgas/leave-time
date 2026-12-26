@@ -50,8 +50,8 @@ a{color:inherit}
 <div><h2>Your trip</h2><div class="f" id="form">
 <label>Flight number<input id="flight" autocomplete="off" placeholder="UA 123"></label>
 <label>Date<input id="date" type="date"></label>
-<div class="w" id="fillbox" hidden><div class="row"><button id="fill">Fill in flight details</button></div>
-<form id="codebox" hidden><label>Access code<input id="code" type="password" autocomplete="current-password"></label><div class="row" style="margin-top:8px"><button>Save code and look up</button></div></form>
+<div class="w" id="fillbox" hidden><div class="row"><button id="fill">Fill in flight details</button><button id="relook" hidden>Change lookup settings</button></div>
+<form id="codebox" hidden><label>Lookup address<input id="url" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="https://….workers.dev"></label><label style="margin-top:8px">Access code<input id="code" type="password" autocomplete="current-password"></label><div class="row" style="margin-top:8px"><button>Save and look up</button></div></form>
 <div id="fillout" role="status"></div></div>
 <label>Departure airport<input id="apt" maxlength="3" placeholder="LGA"></label>
 <label>Arrival airport<input id="dest" maxlength="3" placeholder="Optional"></label>
@@ -184,8 +184,8 @@ Salt & Tide|beer and wine bar|Concourse A|
 Pavilion Bar & Grill|sit-down|Concourse B|
 Pizza Hyena|pizza|Location not listed|
 Aviator's|snacks|Location not listed|`)}};
-// Address of the private lookup service in lookup/. It isn't a secret; the access code is. Empty hides autofill.
-const LOOKUP='';
+// The lookup service's address and access code are entered on each device and stay there.
+const own=k=>{try{return localStorage[k]||mem[k]||''}catch{return mem[k]||''}},keep=(k,v)=>{mem[k]=v;try{localStorage[k]=v}catch{}},mem={};
 let feed=null,trips={},cur=null,onlyC=false;
 try{cur=localStorage.trip}catch{}
 const t=()=>({...DEF,...(trips[cur]||{})}),air=f=>(f.flight.toUpperCase().match(/^\s*([A-Z][A-Z0-9]|[0-9][A-Z])/)||[])[1]||'';
@@ -229,7 +229,7 @@ function render(){
  setZone(f.tz);for(const i of T)if(document.activeElement!==$(i))$(i).value=f[i];for(const i of C)$(i).checked=!!f[i];
  for(const e of $('form').querySelectorAll('input,select'))e.disabled=!trips[cur];
  $('track').href='https://www.google.com/search?q='+encodeURIComponent((f.flight||'')+' flight status');$('share').disabled=!trips[cur];
- $('fillbox').hidden=!LOOKUP||!trips[cur];$('fill').textContent=f.filled?'Update flight details':'Fill in flight details';
+ $('fillbox').hidden=!trips[cur];$('relook').hidden=!own('code');$('relook').style.display=own('code')?'':'none';$('fill').textContent=f.filled?'Update flight details':'Fill in flight details';
  $('maps').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent((f.apt||'')+' airport'+(f.term?' terminal '+f.term:''))+(f.from?'&origin='+encodeURIComponent(f.from):'')+'&travelmode='+(f.mode==='transit'?'transit':'driving');
  const pw={LGA:'https://www.laguardiaairport.com/',JFK:'https://www.jfkairport.com/',EWR:'https://www.newarkairport.com/',MYR:'https://www.flymyrtlebeach.com/flight-information/tsa-security/'}[f.apt];$('paw').hidden=!pw;$('paw').style.display=pw?'':'none';if(pw)$('paw').href=pw;
  $('todo').innerHTML=trips[cur]?CK(f).map(([k,n])=>`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`).join(''):'';$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();
@@ -273,7 +273,7 @@ function cards(){const day=f=>new Date(f.date+'T12:00:00').toLocaleDateString('e
  $('cards').innerHTML=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||'')).map(i=>{const f={...DEF,...trips[i]},r=calc(f,info(f)),ok=!isNaN(r.D);return `<article class="card${i===cur?' on':''}"><strong>${esc(f.flight||'New flight')}</strong><small>${ok?esc(day(f))+' at '+clock(r.D,f.tz):'Add a date and time'}</small><small>${esc(f.apt)}${f.from?' from '+esc(f.from):''}</small><p class="lv">${!ok?'':+f.mins?'Leave by '+clock(r.leave,f.tz):'Add travel minutes'}</p><div class="row"><button data-e="${esc(i)}">Edit</button><button data-d="${esc(i)}">${sure.id===i?'Tap again to delete':'Delete'}</button></div></article>`}).join('')||'<p>No flights saved yet.</p>'}
 let sure={};const save=()=>{try{localStorage.trips=JSON.stringify(trips)}catch{$('flag').textContent='This browser isn’t saving trips. They’ll be gone when you close the page.'}};
 function put(ch){if(!trips[cur])return;const id=cur;trips[id]={...DEF,...trips[id],...ch};render();save()}
-function edit(e){if(!trips[cur]||e?.target.id==='code')return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;
+function edit(e){if(!trips[cur]||['code','url'].includes(e?.target.id))return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;
  if(f.intl!==!!trips[cur].intl)f.board=f.intl?'50':'35';if(['flight','date','apt'].some(k=>f[k]!==t()[k])){f.gate='';f.filled=0}put(f)}
 $('steps').onclick=$('zero').onclick=e=>{const b=e.target.closest('button');if(!b||!trips[cur])return;const k=b.dataset.s.slice(0,-1),d=b.dataset.s.endsWith('+')?5:-5,f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;
  if(s.fld)put({[s.fld]:String(Math.max(k==='board'?10:0,Math.round(s.v)+d))});else put({adj:{...f.adj,[k]:Math.max(0,s.v+d)-s.base}})};
@@ -301,21 +301,26 @@ function useLeg(id,x,at){if(!trips[id])return;const d=x.dep,a=x.arr,[date,dep]=l
  if(cur!==id)choose(id);put(ch);const st=String(x.status||'').toLowerCase(),missing=[!ch.term&&'terminal',!ch.gate&&'gate',!z&&'time zone'].filter(Boolean);
  $('fillout').innerHTML=`<p><b>${esc(ch.apt)} to ${esc(ch.dest||'?')}, ${esc(legTime(d))}.</b> ${late>=5?`Posted ${late} minutes late. `:''}${/cancel/.test(st)?'<span class="warn">Listed as cancelled. Check with the airline.</span> ':''}${missing.length?`Not posted: ${missing.join(', ')}. `:''}Check these against your booking.</p><small>Flight data by <a href="https://aerodatabox.com/" target="_blank" rel="noopener">AeroDataBox</a>, ${new Date(at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}.</small>`}
 const ERR={limit:'The free lookups for this month are used up. Enter the details yourself.',key:'The flight-data key isn’t working. Check it in Cloudflare.',setup:'The lookup service isn’t set up yet. Check its key and access code in Cloudflare.',input:'Check the flight number and date. A flight number looks like UA 123.'};
+function setup(m=''){$('url').value=own('lookup');$('codebox').hidden=false;$('fillout').textContent=m;$(own('lookup')?'code':'url').focus()}
 async function fill(){const f=t(),id=cur,o=$('fillout');if(busy||!id)return;if(!f.flight||!f.date){o.textContent='Enter the flight number and date first.';return}
- let code='';try{code=localStorage.code||''}catch{}code=code||fill.code||'';if(!code){$('codebox').hidden=false;$('code').focus();return}
+ const code=own('code'),base=own('lookup');if(!code||!base){setup();return}
  busy=true;$('fill').disabled=true;o.textContent='Looking up the flight…';asked=id+f.flight+f.date;
- try{const r=await fetch(LOOKUP+'?flight='+encodeURIComponent(f.flight)+'&date='+f.date,{headers:{Authorization:'Bearer '+encodeURIComponent(code)},signal:AbortSignal.timeout(25000)}),j=await r.json();
-  if(r.status===401){fill.code='';try{delete localStorage.code}catch{}if(cur===id){$('codebox').hidden=false;o.textContent='That access code didn’t work. Try again.'}return}
+ try{const r=await fetch(base+'/?flight='+encodeURIComponent(f.flight)+'&date='+f.date,{headers:{Authorization:'Bearer '+encodeURIComponent(code)},signal:AbortSignal.timeout(25000)}),j=await r.json();
+  if(r.status===401){keep('code','');if(cur===id)setup('That access code didn’t work. Try again.');return}
   if(!r.ok)throw Error(ERR[j.error]||'');const now=trips[id];if(!now||now.flight!==f.flight||now.date!==f.date){o.textContent='';return}
   if(!j.flights.length){o.textContent='No flight found for that number and date. Check both, or enter the details yourself.';return}
   if(j.flights.length===1){useLeg(id,j.flights[0],j.checked);return}
   o.innerHTML='<p>This number has more than one flight that day. Which is yours?</p><div class="row">'+j.flights.map((x,i)=>`<button data-i="${i}">${esc(x.dep.iata)} to ${esc(x.arr.iata||'?')}, ${esc(legTime(x.dep))}</button>`).join('')+'</div>';
   o.onclick=e=>{const b=e.target.closest('button');if(b){o.onclick=null;useLeg(id,j.flights[b.dataset.i],j.checked)}}
- }catch(e){o.textContent=(e.name==='Error'&&e.message)||'The lookup didn’t go through. Try again, or enter the details yourself.'}finally{busy=false;$('fill').disabled=false}}
+ }catch(e){o.textContent=(e.name==='Error'&&e.message)||'The lookup didn’t go through. Check your connection and the lookup address, or enter the details yourself.'}finally{busy=false;$('fill').disabled=false}}
 $('fill').onclick=()=>{$('codebox').hidden=true;fill()};
-$('codebox').onsubmit=e=>{e.preventDefault();const v=$('code').value.trim();if(!v)return;fill.code=v;try{localStorage.code=v}catch{}$('code').value='';$('codebox').hidden=true;fill()};
+$('relook').onclick=()=>setup();
+$('codebox').onsubmit=e=>{e.preventDefault();const v=$('code').value.trim();let u;try{u=new URL(/^https?:/i.test($('url').value.trim())?$('url').value.trim():'https://'+$('url').value.trim())}catch{}
+ // Only a Cloudflare Workers address is accepted, so the code can't be sent somewhere else by a typo.
+ if(!u||u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')){$('fillout').textContent='Enter the lookup address ending in workers.dev.';return}
+ if(!v){$('fillout').textContent='Enter the access code.';return}keep('lookup',u.origin);keep('code',v);$('code').value='';$('codebox').hidden=true;render();fill()};
 // Look up by itself once a new trip has a flight number and date, but never over details already entered.
-for(const i of['flight','date'])$(i).addEventListener('change',()=>{const f=t();if(LOOKUP&&!f.dep&&/^\s*([A-Z][A-Z0-9]|\d[A-Z])\s*\d{1,4}\s*$/i.test(f.flight)&&f.date&&asked!==cur+f.flight+f.date)fill()});
+for(const i of['flight','date'])$(i).addEventListener('change',()=>{const f=t();if(own('code')&&!f.dep&&/^\s*([A-Z][A-Z0-9]|\d[A-Z])\s*\d{1,4}\s*$/i.test(f.flight)&&f.date&&asked!==cur+f.flight+f.date)fill()});
 $('go').onclick=()=>{$('lmsg').textContent='Refreshing…';load()};
 // A trip link holds the whole trip after the #, which browsers don't send to the server.
 const pack=f=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(f)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unpack=x=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
