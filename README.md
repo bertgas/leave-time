@@ -27,7 +27,7 @@ The site is public, so it can't hold a flight-data key. `lookup/` keeps the key 
 
 1. Subscribe to the free AeroDataBox plan on RapidAPI and copy the key.
 2. [Deploy the lookup to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/bertgas/leave-time/tree/main/lookup). Enter the key as `RAPIDAPI_KEY` and make up an `ACCESS_CODE` of at least 12 characters.
-3. In the app, tap **Fill in flight details** and enter the Worker's address and the access code. Both stay on that device.
+3. In the app, tap **Fill in flight details** and enter the Worker's address and the access code. Both stay on that device. **Change lookup settings > Copy setup link** sets up another device in one step.
 
 Never commit the key, the access code or the Worker's address. Tests: `cd lookup && node --test`.
 
