@@ -44,7 +44,7 @@ summary{cursor:pointer;min-height:42px;display:flex;align-items:center;gap:4px 1
 summary h2{margin:0}summary small{font-size:13px;overflow-wrap:anywhere}details.band{padding-top:1px;padding-bottom:1px;border-top:1px solid var(--line)}details.band[open]{padding-bottom:16px}
 #trip details{border:1px solid var(--mute);border-radius:6px;padding:0 10px}#trip details[open]{padding-bottom:10px}#trip summary{padding:3px 28px 3px 0;gap:0 10px}#trip summary b{font-size:13px;line-height:1.3}#fillbox:not(:has(#fillrow:not([hidden]),#codebox:not([hidden]),#fillout:not(:empty))){display:none}#gates .row small{flex:1 1 0}#cards{margin-top:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px 5px}.chip{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 10px;border:1px solid var(--mute);border-radius:22px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2}.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.chip::before{content:"+";font-weight:700}.chip.set,.chip:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:has(:checked)::before{content:"✓"}.chip.set::before{content:none}.chip[aria-expanded=true]{outline:2px solid var(--ink);outline-offset:2px}.chip:has(:focus-visible){outline:3px solid #2467d8;outline-offset:2px}.chip:has(:disabled){opacity:.55}
-.opt{margin-top:10px}.opt .row{margin-top:8px}#steps:not(.notes) small{display:none}
+.opt{margin-top:10px}.opt .row{margin-top:8px}#steps:not(.notes) li small{display:none}#secbox:not([hidden]){padding:2px 0 5px 10px;border-left:3px solid var(--y)}#secb{min-height:36px;flex:none}#o-wait{margin-top:4px}#o-wait input{width:74px}#o-wait .row{margin-top:2px}
 @media(max-width:720px){.two{grid-template-columns:minmax(0,1fr);gap:12px}#pick{max-width:150px}#trip{order:-1}.food{columns:1}}
 </style></head><body>
 <header class="band top"><div class="in">
@@ -53,7 +53,10 @@ summary h2{margin:0}summary small{font-size:13px;overflow-wrap:anywhere}details.
 </div></header>
 <main>
 <section class="band"><div class="in two">
-<div><h2>Where the time goes</h2><ol id="steps"></ol><div id="zero"></div><p><small id="spread"></small></p><div class="row"><button id="notes" aria-pressed="false">Explain steps</button><button id="reset">Reset steps</button></div></div>
+<div><h2>Where the time goes</h2><div id="steps"><ol id="sa"></ol>
+<div id="secbox" hidden><div class="leg"><small id="secs"></small><button class="chip" type="button" id="secb" aria-expanded="false" aria-controls="o-wait"></button></div>
+<div id="o-wait" hidden><label for="wait" id="waitl"></label><div class="row"><input id="wait" type="number" min="0" max="240" inputmode="numeric" placeholder="Minutes"><button type="button" id="nowait">Use estimate</button><a class="btn" id="paw" target="_blank" rel="noopener">Posted waits</a></div></div></div>
+<ol id="sb"></ol></div><div id="zero"></div><p><small id="spread"></small></p><div class="row"><button id="notes" aria-pressed="false">Explain steps</button><button id="reset">Reset steps</button></div></div>
 <div id="trip"><h2>Your trip</h2><div class="f" id="form">
 <label>Flight number<input id="flight" autocomplete="off" placeholder="UA 123"></label>
 <label>Date<input id="date" type="date"></label>
@@ -75,8 +78,7 @@ summary h2{margin:0}summary small{font-size:13px;overflow-wrap:anywhere}details.
 <label>Arrival gate<input id="agate" maxlength="10"></label></div></details>
 <div class="w"><small style="margin-bottom:6px">Optional. Tap to add. Dark means it’s in use.</small><div class="chips" id="opts">
 <label class="chip"><input type="checkbox" id="pre">PreCheck</label><label class="chip"><input type="checkbox" id="touch">Touchless ID</label><label class="chip"><input type="checkbox" id="bags">Checked bags</label><label class="chip"><input type="checkbox" id="dog">Dog</label><label class="chip"><input type="checkbox" id="intl">International</label>
-<button class="chip" type="button" data-o="wait" aria-expanded="false" aria-controls="o-wait"></button><button class="chip" type="button" data-o="late" aria-expanded="false" aria-controls="o-late"></button><button class="chip" type="button" data-o="conf" aria-expanded="false" aria-controls="o-conf"></button></div>
-<div class="opt" id="o-wait" hidden><label>Posted security wait, minutes<input id="wait" type="number" min="0" max="240" inputmode="numeric" placeholder="Leave empty for the typical wait"></label><div class="row"><a class="btn" id="paw" target="_blank" rel="noopener">See airport’s posted waits</a></div></div>
+<button class="chip" type="button" data-o="late" aria-expanded="false" aria-controls="o-late"></button><button class="chip" type="button" data-o="conf" aria-expanded="false" aria-controls="o-conf"></button></div>
 <div class="opt" id="o-late" hidden><label>Posted flight delay, minutes<input id="late" type="number" min="0" max="1440" inputmode="numeric" placeholder="Leave empty if on time"></label><div class="row"><a class="btn" id="track" target="_blank" rel="noopener">Check flight status</a></div></div>
 <div class="opt" id="o-conf" hidden><label>How sure you want to be of making it<select id="conf"><option value=".51">80%</option><option value="1">95%</option><option value="1.41">99%</option></select></label></div></div>
 </div></div></div></section>
@@ -89,7 +91,7 @@ summary h2{margin:0}summary small{font-size:13px;overflow-wrap:anywhere}details.
 <p><b>With lookup set up:</b> flight details, gates and delays, and drive time with traffic from <a href="https://www.tomtom.com/" target="_blank" rel="noopener">TomTom</a>. Your starting address goes to TomTom through your own lookup service. A number you type is never replaced unless you ask.</p>
 <p><b>You enter:</b> transit minutes and posted security waits. No free security feed works here.</p>
 <p><b>Your trips:</b> saved only in this browser. To use one on another phone, copy its trip link. The link contains your trip details, including the starting address.</p>
-<p><b>Estimates:</b> security, counter, walking, pet relief and boarding-start times, plus the safety cushion. These are planning assumptions, not measured odds, so the "how sure" setting is a guide. LaGuardia and JFK show security waits on their own sites, but the page can’t read them, so type in the posted number. It replaces the typical wait and keeps the safety margin.</p>
+<p><b>Estimates:</b> security, counter, walking, pet relief and boarding-start times, plus the safety cushion. These are planning assumptions, not measured odds, so the "how sure" setting is a guide. LaGuardia and JFK show security waits on their own sites, but the page can’t read them, so type in the number for your lane inside the Security step. It replaces the typical estimate and keeps the safety margin.</p>
 <p><b>Check-in cutoffs:</b> United, Delta, American, Southwest, JetBlue and Alaska rules are built in from published guidance. Other airlines use 45 minutes domestic and 60 international. Confirm with your airline.</p>
 </div></details></main>
 <script>{
@@ -239,7 +241,7 @@ function render(){
  $('pick').innerHTML=Object.keys(trips).sort((a,b)=>(trips[a].date||'').localeCompare(trips[b].date||'')).map(i=>`<option value="${esc(i)}"${i===cur?' selected':''}>${esc((trips[i].flight||'New flight')+' '+(trips[i].date||'').slice(5))}</option>`).join('');
  setZone(f.tz);for(const i of T)if(document.activeElement!==$(i))$(i).value=f[i];for(const i of C)$(i).checked=!!f[i];
  for(const e of $('form').querySelectorAll('input,select'))e.disabled=!trips[cur];
- for(const b of $('opts').querySelectorAll('button')){const k=b.dataset.o,v=f[k],on=k==='conf'||(v!==''&&v!=null);b.disabled=!trips[cur];b.classList.toggle('set',on);b.textContent=k==='conf'?'How sure: '+({'.51':'80%','1.41':'99%'}[v]||'95%'):(k==='wait'?'Security wait':'Flight delay')+(on?`: ${v} min`:'')}
+ for(const b of $('opts').querySelectorAll('button')){const k=b.dataset.o,v=f[k],on=k==='conf'||(v!==''&&v!=null);b.disabled=!trips[cur];b.classList.toggle('set',on);b.textContent=k==='conf'?'How sure: '+({'.51':'80%','1.41':'99%'}[v]||'95%'):'Flight delay'+(on?`: ${v} min`:'')}
  const go=trips[cur]&&f.dep?epoch(f.date||'2026-01-01',f.dep,f.tz):NaN;$('fdsum').textContent=!trips[cur]?'':[(f.apt||'?')+(f.dest?' to '+f.dest:''),isNaN(go)?'add departure time':clock(go,f.tz),f.term&&'Terminal '+f.term,f.gate&&'Gate '+f.gate].filter(Boolean).join(' · ');fillrow(f);
  $('track').href='https://www.google.com/search?q='+encodeURIComponent((f.flight||'')+' flight status');$('share').disabled=!trips[cur];
  $('fillbox').hidden=!trips[cur];$('lstat').textContent=own('code')&&own('lookup')?'Flight lookup is set up here: address and access code saved.':'Flight lookup isn’t set up here. Tap “Restore from a link” and paste your setup or backup link, or tap “Fill in flight details” on a trip.';$('relook').hidden=!own('code');$('relook').style.display=own('code')?'':'none';$('fill').textContent=f.filled?'Update flight details':'Fill in flight details';
@@ -247,7 +249,7 @@ function render(){
  driveView(f);
  const pw={LGA:'https://www.laguardiaairport.com/',JFK:'https://www.jfkairport.com/',EWR:'https://www.newarkairport.com/',MYR:'https://www.flymyrtlebeach.com/flight-information/tsa-security/'}[f.apt];$('paw').hidden=!pw;$('paw').style.display=pw?'':'none';if(pw)$('paw').href=pw;
  $('todo').innerHTML=trips[cur]?CK(f).map(([k,n])=>`<label class="ck"><input type="checkbox" id="ck-${k}" data-k="${k}"${f.done?.[k]?' checked':''}>${esc(n)}</label>`).join(''):'';{const l=trips[cur]?CK(f):[];$('tsum').textContent=l.length?l.filter(([k])=>f.done?.[k]).length+' of '+l.length+' done':''}$('reset').hidden=!trips[cur];$('reset').style.display=trips[cur]?'':'none';cards();
- for(const i of['why','later','flag','spread'])$(i).textContent='';$('steps').innerHTML=$('zero').innerHTML='';
+ for(const i of['why','later','flag','spread'])$(i).textContent='';$('sa').innerHTML=$('sb').innerHTML=$('zero').innerHTML='';$('secbox').hidden=true;
  gates(f);
  if(!trips[cur]){$('big').textContent='--:--';$('count').textContent='Add a flight to start.';food(f);live(lv,f);return}
  $('ttl').textContent=`${f.flight||'Your flight'} from ${f.apt||'?'}`;
@@ -263,15 +265,21 @@ function render(){
   if(!need&&lv.delay>=30){const q=calc(f,lv,lv.delay-15);if(q.leave>r.leave)$('later').textContent=`Delay-adjusted: ${c(q.leave)}, if the ${lv.delay}-minute delay holds. The safe time above assumes it doesn’t.`}
  let at=r.leave;const mx=Math.max(...r.S.map(s=>s.v),1);
  const row=(tm,n,d,st,bar)=>`<li><div class="leg"><div><b><time>${tm}</time>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}</div>${st}</div>${bar}</li>`,off=s=>!Math.round(s.v)&&s.k!=='travel';
- $('steps').innerHTML=r.S.map(s=>{const m=Math.round(s.v),h=off(s)?'':row(need&&r.S.indexOf(s)<arr?'':c(at),s.n,s.d+(s.moved?` Was ${Math.round(s.base)} min.`:''),`<div class="st"><button data-s="${s.k}-" aria-label="5 minutes less: ${esc(s.n)}"${m<=(s.k==='board'?10:0)?' disabled':''}>−</button><span>${m} min</span><button data-s="${s.k}+" aria-label="5 minutes more: ${esc(s.n)}">+</button></div>`,`<div class="bar"><i style="width:${s.v/mx*100}%"></i></div>`);at+=s.v*6e4;return h}).join('')+row(c(r.D),'Scheduled departure','','','');
+ const rows=r.S.map(s=>{const m=Math.round(s.v),h=off(s)?'':row(need&&r.S.indexOf(s)<arr?'':c(at),s.n,s.d+(s.moved?` Was ${Math.round(s.base)} min.`:''),`<div class="st"><button data-s="${s.k}-" aria-label="5 minutes less: ${esc(s.n)}"${m<=(s.k==='board'?10:0)?' disabled':''}>−</button><span>${m} min</span><button data-s="${s.k}+" aria-label="5 minutes more: ${esc(s.n)}">+</button></div>`,`<div class="bar"><i style="width:${s.v/mx*100}%"></i></div>`);at+=s.v*6e4;return h}),cutAt=r.S.findIndex(s=>s.k==='sec')+1;
+ $('sa').innerHTML=rows.slice(0,cutAt).join('');$('sb').innerHTML=rows.slice(cutAt).join('')+row(c(r.D),'Scheduled departure','','','');secView(f,r);
  const z=r.S.filter(off);$('zero').innerHTML=z.length?'<small>Not using any time. Tap to add 5 minutes.</small><div class="row">'+z.map(s=>`<button data-s="${s.k}+">+ ${esc(s.n)}</button>`).join('')+'</div>':'';
  if(foc)($('steps').querySelector(`[data-s="${foc}"]:not(:disabled)`)||$('zero').querySelector(`[data-s="${foc.slice(0,-1)}+"]`))?.focus({preventScroll:true});
  $('spread').textContent=r.byCut?'Your leave time is earlier than these steps need, because the check-in cutoff comes first.':'';
  food(f);live(lv,f)}
 const fillrow=f=>{const h=!!f.filled&&!$('fd').open;$('fillrow').hidden=h;$('fillrow').style.display=h?'none':''};
 // Flight details open by themselves only while they still need filling in, never in the middle of typing.
-const fold=()=>{$('fd').open=!!trips[cur]&&!t().filled&&!t().dep;optOpen(null)};
+const fold=()=>{$('fd').open=!!trips[cur]&&!t().filled&&!t().dep;optOpen(null);secOpen(false)};
 function optOpen(k){for(const b of $('opts').querySelectorAll('button')){const on=b.dataset.o===k;b.setAttribute('aria-expanded',on);$('o-'+b.dataset.o).hidden=!on}if(k)$(k).focus()}
+// The airport's posted wait replaces the estimate inside the Security step. The two are never added together.
+function secView(f,r){const s=r.S.find(x=>x.k==='sec'),lane=r.useT?'Touchless ID':f.pre?'PreCheck':'standard',on=f.wait!==''&&f.wait!=null&&+f.wait>=0,dog=f.dog?5:0,d=Math.round(s.v-s.base);
+ $('secbox').hidden=false;$('secs').textContent=`Using ${on?'the airport’s posted wait':'the typical estimate'} for the ${lane} lane: ${Math.round(s.base-dog)} min${dog?', plus 5 for the dog':''}${d?`, ${d>0?'plus':'minus'} ${Math.abs(d)} from your − + change`:''}.`;
+ $('secb').classList.toggle('set',on);$('secb').textContent=on?'Edit posted wait':'Airport’s posted wait';$('waitl').textContent=`Airport’s posted wait for the ${lane} lane, minutes. Replaces the estimate.`;$('nowait').hidden=!on;$('nowait').style.display=on?'':'none'}
+const secOpen=on=>{$('o-wait').hidden=!on;$('secb').setAttribute('aria-expanded',on);if(on)$('wait').focus()};
 function wxAt(code,sec){const a=feed?.weather?.[code];if(!a)return'';const hit=a.filter(x=>x.from<=sec&&x.to>sec);if(!hit.length)return'';
  const W={TS:'thunderstorms',FZ:'freezing precipitation',SN:'snow',PL:'sleet',FG:'fog',RA:'rain',DZ:'drizzle',BR:'mist',HZ:'haze'};
  // Later TEMPO/PROB/BECMG lines sit on top of the base line, so report the worst of all that apply.
@@ -300,11 +308,14 @@ function put(ch,id=cur){if(!trips[id])return;trips[id]={...DEF,...trips[id],...c
 function edit(e){if(!trips[cur]||['code','url'].includes(e?.target.id))return;const f={};for(const i of T)f[i]=i==='apt'||i==='dest'?$(i).value.toUpperCase().trim():$(i).value;for(const i of C)f[i]=$(i).checked;const was=t();
  if(ttOk(was)&&f.mins===was.mins&&(f.from!==was.from||f.apt!==was.apt||(f.mode==='transit')!==(was.mode==='transit'))){f.mins='';f.tt=null}
  if(f.intl!==!!trips[cur].intl)f.board=f.intl?'50':'35';if(['flight','date','apt'].some(k=>f[k]!==t()[k])){if(trips[cur].filled)f.term=f.gate=f.aterm=f.agate='';if(trips[cur].filled)$('fd').open=true;f.filled=0}put(f)}
-$('steps').onclick=$('zero').onclick=e=>{const b=e.target.closest('button');if(!b||!trips[cur])return;const k=b.dataset.s.slice(0,-1),d=b.dataset.s.endsWith('+')?5:-5,f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;
+$('steps').onclick=$('zero').onclick=e=>{const b=e.target.closest('button');if(!b?.dataset.s||!trips[cur])return;const k=b.dataset.s.slice(0,-1),d=b.dataset.s.endsWith('+')?5:-5,f=t(),s=calc(f,info(f)).S.find(x=>x.k===k);if(!s)return;
  if(s.fld)put({[s.fld]:String(Math.max(k==='board'?10:0,Math.round(s.v)+d))});else put({adj:{...f.adj,[k]:Math.max(0,s.v+d)-s.base}})};
 $('todo').onchange=e=>put({done:{...t().done,[e.target.dataset.k]:e.target.checked}});
 $('reset').onclick=()=>{const f=t();put({adj:{},cush:'20',food:'0',board:f.intl?'50':'35'})};
 $('form').addEventListener('input',edit);
+// A new posted wait starts clean, so an earlier − + change to Security isn't stacked on top of it.
+const setWait=v=>{const adj={...t().adj};delete adj.sec;put({wait:v,adj})};
+$('wait').addEventListener('input',()=>setWait($('wait').value));$('nowait').onclick=()=>{secOpen(false);setWait('')};$('secb').onclick=()=>secOpen($('o-wait').hidden);
 $('fd').addEventListener('toggle',()=>fillrow(t()));
 $('opts').onclick=e=>{const b=e.target.closest('button');if(b)optOpen(b.getAttribute('aria-expanded')==='true'?null:b.dataset.o)};
 $('notes').onclick=()=>{const on=$('steps').classList.toggle('notes');$('notes').setAttribute('aria-pressed',on);$('notes').textContent=on?'Hide explanations':'Explain steps'};
